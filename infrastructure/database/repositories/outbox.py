@@ -7,10 +7,11 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from domain.interfaces.outbox import AbstractOutboxRepository
 from infrastructure.database.models import OutboxEventModel
 
 
-class SqlAlchemyOutboxRepository:
+class SqlAlchemyOutboxRepository(AbstractOutboxRepository):
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 

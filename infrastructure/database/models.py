@@ -120,7 +120,6 @@ class PaymentModel(Base):
     currency: Mapped[str] = mapped_column(
         String(3),
         nullable=False,
-        default="INR",
         comment="ISO 4217 three-letter currency code.",
     )
 

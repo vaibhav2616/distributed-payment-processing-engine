@@ -26,16 +26,31 @@ class AbstractOutboxRepository(ABC):
     """
 
     @abstractmethod
-    async def enqueue_event(self, event: DomainEvent) -> None:
+    async def enqueue(
+        self,
+        aggregate_type: str,
+        aggregate_id: str,
+        event_type: str,
+        payload: str,
+    ) -> None:
         """
         Persist a domain event to the outbox table inside the current
         unit-of-work transaction.
 
         The relay worker will later read these rows and publish them to Kafka,
         marking each one as processed atomically via SELECT FOR UPDATE SKIP LOCKED.
-
-        Args:
-            event: A fully-constructed, immutable DomainEvent instance whose
-                   ``to_dict()`` will be serialised as the outbox payload.
         """
         ...
+
+    async def enqueue_event(self, event: DomainEvent) -> None:
+        """
+        Convenience method to enqueue a DomainEvent instance.
+        """
+        import json
+        payload = json.dumps(event.to_dict()) if hasattr(event, "to_dict") else "{}"
+        await self.enqueue(
+            aggregate_type=getattr(event, "aggregate_type", "payment"),
+            aggregate_id=getattr(event, "aggregate_id", ""),
+            event_type=getattr(event, "event_type", event.__class__.__name__),
+            payload=payload,
+        )

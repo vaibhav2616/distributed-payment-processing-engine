@@ -9,7 +9,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import Generic, TypeVar
 
-from domain.entities.payment import PaymentAggregate
+from domain.entities.payment import PaymentAggregate, PaymentStatus
 
 T = TypeVar("T")
 
@@ -100,6 +100,29 @@ class AbstractPaymentRepository(AbstractRepository[PaymentAggregate]):
 
         Raises:
             ConcurrentUpdateException: If the row is currently locked by another process.
+        """
+        ...
+
+    @abstractmethod
+    async def list_recent(
+        self,
+        limit: int = 50,
+        offset: int = 0,
+        status: PaymentStatus | None = None,
+    ) -> list[PaymentAggregate]:
+        """
+        Return a list of recent PaymentAggregate entities, ordered by created_at desc.
+        Supports pagination via limit and offset, and optional filtering by status.
+        """
+        ...
+
+    @abstractmethod
+    async def count(
+        self,
+        status: PaymentStatus | None = None,
+    ) -> int:
+        """
+        Return total count of payments, optionally filtered by status.
         """
         ...
 

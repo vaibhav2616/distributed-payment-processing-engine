@@ -7,6 +7,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
+from domain.interfaces.gateway import PaymentGatewayInterface
+from domain.interfaces.ledger_repository import AbstractLedgerRepository
+from domain.interfaces.outbox import AbstractOutboxRepository
+from domain.interfaces.repository import AbstractPaymentRepository
 from infrastructure.database.session import async_session_maker
 from infrastructure.database.repositories.payment import SqlAlchemyPaymentRepository
 from infrastructure.database.repositories.outbox import SqlAlchemyOutboxRepository
@@ -15,10 +19,10 @@ from infrastructure.external.gateway_client import gateway_client
 
 
 class AbstractUnitOfWork(ABC):
-    payments: object
-    outbox: object
-    ledger: object
-    gateway: object
+    payments: AbstractPaymentRepository
+    outbox: AbstractOutboxRepository
+    ledger: AbstractLedgerRepository
+    gateway: PaymentGatewayInterface
 
     @abstractmethod
     async def __aenter__(self) -> "AbstractUnitOfWork": ...

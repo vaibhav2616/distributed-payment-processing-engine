@@ -6,6 +6,7 @@ Async Kafka producer service — uses structlog for structured logging.
 from __future__ import annotations
 
 import json
+import logging
 
 import structlog
 from aiokafka import AIOKafkaProducer
@@ -20,12 +21,31 @@ class KafkaProducerService:
         self.producer: AIOKafkaProducer | None = None
 
     async def start(self) -> None:
-        self.producer = AIOKafkaProducer(
-            bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
-            value_serializer=lambda v: json.dumps(v).encode("utf-8"),
-        )
-        await self.producer.start()
-        logger.info("kafka_producer_started", servers=settings.KAFKA_BOOTSTRAP_SERVERS)
+        producer = None
+        try:
+            # Suppress noisy background bootstrap logging when broker is not running locally
+            logging.getLogger("aiokafka").setLevel(logging.CRITICAL)
+            producer = AIOKafkaProducer(
+                bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
+                value_serializer=lambda v: json.dumps(v).encode("utf-8"),
+                request_timeout_ms=1000,
+            )
+            await producer.start()
+            self.producer = producer
+            logging.getLogger("aiokafka").setLevel(logging.INFO)
+            logger.info("kafka_producer_started", servers=settings.KAFKA_BOOTSTRAP_SERVERS)
+        except Exception:
+            self.producer = None
+            if producer:
+                try:
+                    await producer.stop()
+                except Exception:
+                    pass
+            logger.warning(
+                "kafka_broker_offline",
+                servers=settings.KAFKA_BOOTSTRAP_SERVERS,
+                detail="Kafka/Redpanda broker not reachable at startup; outbox events will remain queued in DB until broker is online.",
+            )
 
     async def stop(self) -> None:
         if self.producer:

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -191,4 +191,32 @@ class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
             return None
 
         return self._to_entity(model)
+
+    async def list_recent(
+        self,
+        limit: int = 50,
+        offset: int = 0,
+        status: PaymentStatus | None = None,
+    ) -> list[PaymentAggregate]:
+        """
+        Query PaymentModel, apply optional status filter, order by created_at desc,
+        apply limit and offset, and return list of PaymentAggregate entities.
+        """
+        stmt = select(PaymentModel)
+        if status is not None:
+            stmt = stmt.where(PaymentModel.status == status)
+        stmt = stmt.order_by(PaymentModel.created_at.desc()).offset(offset).limit(limit)
+        result = await self._session.execute(stmt)
+        models = result.scalars().all()
+        return [self._to_entity(m) for m in models]
+
+    async def count(self, status: PaymentStatus | None = None) -> int:
+        """
+        Return the total count of payments, optionally filtered by status.
+        """
+        stmt = select(func.count()).select_from(PaymentModel)
+        if status is not None:
+            stmt = stmt.where(PaymentModel.status == status)
+        result = await self._session.execute(stmt)
+        return result.scalar_one() or 0
 

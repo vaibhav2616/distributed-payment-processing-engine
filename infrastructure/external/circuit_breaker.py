@@ -102,15 +102,19 @@ class RedisCircuitBreaker:
           - Else if tripped_key exists in Redis -> HALF-OPEN (cool-off expired)
           - Else -> CLOSED
         """
-        is_open = await self.redis.get(self.open_key)
-        if is_open:
-            return CircuitBreakerState.OPEN
+        try:
+            is_open = await self.redis.get(self.open_key)
+            if is_open:
+                return CircuitBreakerState.OPEN
 
-        is_tripped = await self.redis.get(self.tripped_key)
-        if is_tripped:
-            return CircuitBreakerState.HALF_OPEN
+            is_tripped = await self.redis.get(self.tripped_key)
+            if is_tripped:
+                return CircuitBreakerState.HALF_OPEN
 
-        return CircuitBreakerState.CLOSED
+            return CircuitBreakerState.CLOSED
+        except Exception as exc:
+            logger.debug("circuit_breaker_redis_offline", error=str(exc))
+            return CircuitBreakerState.CLOSED
 
     async def acquire_permission(self) -> None:
         """
@@ -119,7 +123,10 @@ class RedisCircuitBreaker:
         Raises:
             CircuitBreakerOpenException: If breaker is OPEN or HALF-OPEN probe is in-flight.
         """
-        state = await self.get_state()
+        try:
+            state = await self.get_state()
+        except Exception:
+            return
 
         if state == CircuitBreakerState.OPEN:
             logger.warning(
@@ -135,12 +142,16 @@ class RedisCircuitBreaker:
 
         if state == CircuitBreakerState.HALF_OPEN:
             # Atomic test-and-set: allow exactly ONE probe request through
-            acquired = await self.redis.set(
-                self.half_open_probe_key,
-                "1",
-                nx=True,
-                ex=self.cool_off_period,
-            )
+            try:
+                acquired = await self.redis.set(
+                    self.half_open_probe_key,
+                    "1",
+                    nx=True,
+                    ex=self.cool_off_period,
+                )
+            except Exception:
+                acquired = True
+
             if not acquired:
                 logger.warning(
                     "circuit_breaker_half_open_probe_in_flight",
@@ -160,20 +171,25 @@ class RedisCircuitBreaker:
         Used by callers (like the payment orchestrator) to reject requests immediately
         before opening database transactions or persisting pending state.
         """
-        state = await self.get_state()
-        if state == CircuitBreakerState.OPEN:
-            raise CircuitBreakerOpenException(
-                f"Circuit breaker '{self.name}' is OPEN.",
-                retry_after=self.cool_off_period,
-            )
-        if state == CircuitBreakerState.HALF_OPEN:
-            # If a probe is already in flight, other requests should fail fast
-            in_flight = await self.redis.get(self.half_open_probe_key)
-            if in_flight:
+        try:
+            state = await self.get_state()
+            if state == CircuitBreakerState.OPEN:
                 raise CircuitBreakerOpenException(
-                    f"Circuit breaker '{self.name}' is HALF-OPEN and probe is already in flight.",
+                    f"Circuit breaker '{self.name}' is OPEN.",
                     retry_after=self.cool_off_period,
                 )
+            if state == CircuitBreakerState.HALF_OPEN:
+                # If a probe is already in flight, other requests should fail fast
+                in_flight = await self.redis.get(self.half_open_probe_key)
+                if in_flight:
+                    raise CircuitBreakerOpenException(
+                        f"Circuit breaker '{self.name}' is HALF-OPEN and probe is already in flight.",
+                        retry_after=self.cool_off_period,
+                    )
+        except CircuitBreakerOpenException:
+            raise
+        except Exception:
+            return
 
     async def record_success(self) -> None:
         """

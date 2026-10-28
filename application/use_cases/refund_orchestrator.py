@@ -139,16 +139,74 @@ class RefundOrchestrator:
             raise  # Re-raise to be handled by the API layer
 
         except (PaymentGatewayException, CircuitBreakerOpenException) + _NETWORK_ERRORS as exc:
+            # Transient gateway failure — the network call never reached the acquirer
+            # (or the circuit breaker is open).  Phase 1 already committed
+            # payment.process_refund() to the DB, so the local state shows a refund
+            # that has NOT been confirmed by the banking network.
+            #
+            # COMPENSATING TRANSACTION: revert the aggregate's domain state so the
+            # DB is consistent with reality (no money has moved).  We call
+            # payment.fail_refund() which decrements amount_refunded and restores
+            # the status to CAPTURED (or PARTIALLY_REFUNDED if other refunds remain).
             log.warning(
                 "refund.gateway_timeout_or_error",
                 error=str(exc),
-                reconciler_needed=True,
+                action="reverting_domain_state_via_fail_refund",
             )
+            try:
+                async with self._uow_factory() as revert_uow:
+                    await revert_uow.begin()
+                    # Re-lock the row so the revert is race-condition safe.
+                    payment_to_revert: PaymentAggregate | None = await revert_uow.payments.lock_by_id(
+                        payment_id
+                    )
+                    if payment_to_revert is None:
+                        # Extremely unlikely: payment disappeared between phases.
+                        log.error(
+                            "refund.revert_payment_not_found",
+                            payment_id=payment_id,
+                        )
+                    else:
+                        payment_to_revert.fail_refund(amount_decimal)
+                        await revert_uow.payments.update(payment_to_revert)
+                        await revert_uow.outbox.enqueue(
+                            aggregate_type="Payment",
+                            aggregate_id=payment_to_revert.payment_id,
+                            event_type="payment.refund_reverted",
+                            payload=json.dumps({
+                                "payment_id": payment_to_revert.payment_id,
+                                "amount": str(amount_decimal),
+                                "currency": payment_to_revert.currency,
+                                "status": payment_to_revert.status.value,
+                                "trace_id": get_current_trace_id(),
+                                "reason": str(exc),
+                            }),
+                        )
+                        await revert_uow.commit()
+                        log.warning(
+                            "refund.domain_state_reverted",
+                            payment_id=payment_to_revert.payment_id,
+                            reverted_to_status=payment_to_revert.status.value,
+                        )
+                        # Update the in-memory reference so the caller gets
+                        # accurate state in the returned RefundResult.
+                        payment = payment_to_revert
+            except Exception as revert_exc:
+                # If the compensating transaction itself fails we log it at
+                # critical severity — a human or the reconciler must investigate.
+                log.critical(
+                    "refund.compensating_transaction_failed",
+                    payment_id=payment_id,
+                    original_error=str(exc),
+                    revert_error=str(revert_exc),
+                )
+
             return RefundResult(
                 payment_id=payment.payment_id,
                 status=payment.status.value,
                 amount_refunded=payment.amount_refunded,
-                reconciler_needed=True,
+                reconciler_needed=False,
+                error=str(exc),
             )
 
         # Phase 3 — Local State Finalisation

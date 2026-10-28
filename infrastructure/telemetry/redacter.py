@@ -1,5 +1,5 @@
 import structlog
-from typing import Any, Dict
+from typing import Any
 
 SENSITIVE_KEYS = {"source_token", "card_number", "cvv", "pan", "password", "authorization"}
 

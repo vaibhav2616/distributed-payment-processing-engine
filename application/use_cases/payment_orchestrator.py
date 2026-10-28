@@ -367,7 +367,7 @@ class PaymentOrchestrator:
                 ledger_txn_id = ledger_txn.id
 
                 # 3. Persist updated payment + ledger + outbox in one shot
-                await uow.payments.add(payment)
+                await uow.payments.update(payment)
                 await uow.ledger.add(ledger_txn)
                 await uow.outbox.enqueue(
                     aggregate_type="Payment",
@@ -395,7 +395,7 @@ class PaymentOrchestrator:
                 )
                 payment.fail(reason=decline_reason)
 
-                await uow.payments.add(payment)
+                await uow.payments.update(payment)
                 await uow.outbox.enqueue(
                     aggregate_type="Payment",
                     aggregate_id=payment.payment_id,
