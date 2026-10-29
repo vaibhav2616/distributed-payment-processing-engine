@@ -12,8 +12,9 @@ Architectural constraints
 --------------------------
   - ZERO business logic here.  The router maps HTTP ↔ orchestrator commands.
   - Domain objects (PaymentAggregate, LedgerTransaction) never leak into
-    response models — all mapping happens in the ``_to_payment_response``
-    and ``_to_ledger_response`` helpers at the bottom of this module.
+    response models — all mapping happens in the ``_aggregate_to_payment_response``,
+    ``_result_to_payment_response``, and ``_to_ledger_response`` helpers at the
+    bottom of this module.
   - All DB access goes through the UoW.  No raw SQLAlchemy sessions here.
   - Idempotency-Key is read from the HTTP header (enforced by IdempotencyMiddleware)
     and threaded through as ``transaction_id`` on the orchestrator command.
@@ -33,7 +34,8 @@ from __future__ import annotations
 from decimal import Decimal
 
 import structlog
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import status as http_status
 from fastapi.responses import JSONResponse
 
 from application.use_cases.payment_orchestrator import (
@@ -55,6 +57,7 @@ from presentation.api.v1.schemas import (
     CreatePaymentRequest,
     LedgerEntryResponse,
     LedgerResponse,
+    PaymentListResponse,
     PaymentResponse,
     ProblemDetail,
 )
@@ -86,18 +89,10 @@ def get_orchestrator(
 # ---------------------------------------------------------------------------
 
 
-def _to_payment_response(
-    result: ProcessPaymentResult,
-    created_at,
-) -> PaymentResponse:
-    return PaymentResponse(
-        id=result.payment_id,
-        reference_id=result.transaction_id,
-        status=result.status.value,
-        amount=Decimal(str(result.status)),   # placeholder; overridden below
-        currency="",
-        created_at=created_at,
-    )
+# NOTE: _to_payment_response was removed — it cast result.status (a PaymentStatus
+# enum) to Decimal, which raises decimal.InvalidOperation at runtime.
+# Use _result_to_payment_response (below) for all orchestrator-result → response
+# mapping, and _aggregate_to_payment_response for aggregate → response mapping.
 
 
 def _aggregate_to_payment_response(payment: PaymentAggregate) -> PaymentResponse:
@@ -340,6 +335,63 @@ async def process_payment(
         gateway_ref=result.gateway_ref,
         ledger_txn_id=result.ledger_txn_id,
         created_at=payment.created_at,
+    )
+
+
+# ---------------------------------------------------------------------------
+# GET /api/v1/payments
+# ---------------------------------------------------------------------------
+
+
+@router.get(
+    "",
+    status_code=http_status.HTTP_200_OK,
+    response_model=PaymentListResponse,
+    summary="List payments",
+    description=(
+        "Returns a paginated list of payment records, ordered newest first.\n\n"
+        "Supports filtering by status (e.g. `PENDING`, `CAPTURED`, `FAILED`)."
+    ),
+)
+@router.get(
+    "/",
+    status_code=http_status.HTTP_200_OK,
+    response_model=PaymentListResponse,
+    include_in_schema=False,
+)
+async def list_payments(
+    limit: int = Query(50, ge=1, le=100, description="Maximum number of payments to return."),
+    offset: int = Query(0, ge=0, description="Offset for pagination."),
+    status: str | None = Query(None, description="Optional payment status filter (e.g. PENDING, CAPTURED)."),
+    uow_factory=Depends(get_uow_factory),
+) -> PaymentListResponse:
+    """
+    Fetch a paginated list of recent payments with optional status filtering.
+    """
+    payment_status: PaymentStatus | None = None
+    if status is not None:
+        try:
+            payment_status = PaymentStatus(status.upper())
+        except (ValueError, KeyError):
+            raise HTTPException(
+                status_code=http_status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid payment status filter: '{status}'.",
+            )
+
+    async with uow_factory() as uow:
+        payments = await uow.payments.list_recent(
+            limit=limit,
+            offset=offset,
+            status=payment_status,
+        )
+        total = await uow.payments.count(status=payment_status)
+
+    payment_responses = [_aggregate_to_payment_response(p) for p in payments]
+    return PaymentListResponse(
+        payments=payment_responses,
+        total=total,
+        limit=limit,
+        offset=offset,
     )
 
 

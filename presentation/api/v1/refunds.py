@@ -74,12 +74,15 @@ async def process_refund(
     if result.reconciler_needed:
         response.status_code = status.HTTP_202_ACCEPTED
         response.headers["Retry-After"] = "15"
-        return {
+        resp_data = {
             "status": "processing",
             "payment_id": result.payment_id,
             "amount_refunded": str(result.amount_refunded),
-            "error": result.error,
+            "poll_url": f"/api/v1/payments/{result.payment_id}",
         }
+        if result.error:
+            resp_data["detail"] = result.error
+        return resp_data
 
     return {
         "status": result.status,

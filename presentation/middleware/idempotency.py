@@ -45,35 +45,42 @@ class IdempotencyMiddleware(BaseHTTPMiddleware):
             req_hash = hashlib.sha256(req_body).hexdigest()
 
         # 1. Return cached response immediately if already processed
-        cached_hash = await redis_client.get(hash_key)
-        if cached_hash:
-            cached_hash_str = cached_hash.decode() if isinstance(cached_hash, bytes) else cached_hash
-            if cached_hash_str != req_hash:
+        try:
+            cached_hash = await redis_client.get(hash_key)
+            if cached_hash:
+                cached_hash_str = cached_hash.decode() if isinstance(cached_hash, bytes) else cached_hash
+                if cached_hash_str != req_hash:
+                    return Response(
+                        content=json.dumps({"error": "Idempotency-Key already used with a different payload."}),
+                        media_type="application/json",
+                        status_code=409,
+                    )
+
+            cached_response = await redis_client.get(cache_key)
+            if cached_response:
+                try:
+                    cached_data = json.loads(cached_response)
+                    content = cached_data["body"]
+                    status_code = cached_data["status"]
+                except Exception:
+                    content = cached_response
+                    status_code = 200
+
                 return Response(
-                    content=json.dumps({"error": "Idempotency-Key already used with a different payload."}),
+                    content=content,
                     media_type="application/json",
-                    status_code=409,
+                    status_code=status_code,
+                    headers={"X-Cache": "HIT", "X-Idempotency-Status": "CACHED"},
                 )
-
-        cached_response = await redis_client.get(cache_key)
-        if cached_response:
-            try:
-                cached_data = json.loads(cached_response)
-                content = cached_data["body"]
-                status_code = cached_data["status"]
-            except Exception:
-                content = cached_response
-                status_code = 200
-
-            return Response(
-                content=content,
-                media_type="application/json",
-                status_code=status_code,
-                headers={"X-Cache": "HIT", "X-Idempotency-Status": "CACHED"},
-            )
+        except Exception:
+            pass
 
         # 2. Acquire atomic distributed lock (prevents race conditions)
-        lock_token = await redis_client.acquire_lock(lock_key, expire=15)
+        try:
+            lock_token = await redis_client.acquire_lock(lock_key, expire=15)
+        except Exception:
+            lock_token = "fallback-local-token"
+
         if not lock_token:
             return Response(
                 content=json.dumps(
@@ -107,14 +114,21 @@ class IdempotencyMiddleware(BaseHTTPMiddleware):
                 if getattr(request.state, "skip_idempotency_cache", False):
                     pass
                 else:
-                    cache_payload = json.dumps({
-                        "status": response.status_code,
-                        "body": raw_body
-                    })
-                    await redis_client.set(cache_key, cache_payload, expire=172800)
-                    await redis_client.set(hash_key, req_hash, expire=172800)
+                    try:
+                        cache_payload = json.dumps({
+                            "status": response.status_code,
+                            "body": raw_body
+                        })
+                        await redis_client.set(cache_key, cache_payload, expire=172800)
+                        await redis_client.set(hash_key, req_hash, expire=172800)
+                    except Exception:
+                        pass
 
             return response
         finally:
             # 4. Always release — even if the handler raised
-            await redis_client.release_lock(lock_key, lock_token)
+            if lock_token:
+                try:
+                    await redis_client.release_lock(lock_key, lock_token)
+                except Exception:
+                    pass

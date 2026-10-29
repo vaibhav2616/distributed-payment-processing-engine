@@ -134,6 +134,19 @@ class PaymentResponse(BaseModel):
     created_at: datetime = Field(..., description="UTC timestamp at which the payment was created.")
 
 
+class PaymentListResponse(BaseModel):
+    """
+    Paginated list of payments returned by GET /api/v1/payments.
+    """
+
+    model_config = ConfigDict(json_encoders={Decimal: str})
+
+    payments: list[PaymentResponse]
+    total: int = Field(..., ge=0, description="Total number of matching payment records.")
+    limit: int = Field(..., ge=1, le=100, description="Page size limit applied to the query.")
+    offset: int = Field(..., ge=0, description="Offset applied to the query.")
+
+
 class LedgerEntryResponse(BaseModel):
     """
     A single immutable debit or credit line within a LedgerTransaction.
@@ -174,6 +187,10 @@ class LedgerResponse(BaseModel):
 
     payment_id: str
     entries: list[LedgerEntryResponse]
+    total: Decimal = Field(
+        default=Decimal("0.00"),
+        description="Arithmetic sum of all entry amounts. Balanced transaction = 0.00.",
+    )
 
 
 # ---------------------------------------------------------------------------
