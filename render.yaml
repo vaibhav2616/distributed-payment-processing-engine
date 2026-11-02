@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: paymentengine
+    env: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: PORT
+        value: 10000
+      - key: LOG_LEVEL
+        value: info
+      - key: RUN_OUTBOX_IN_PROCESS
+        value: "true"
+      - key: ADMIN_SECRET_PATH
+        value: /_internal_sre_mesh_94k
+      - key: ADMIN_PASSKEY
+        generateValue: true

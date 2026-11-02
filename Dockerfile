@@ -30,9 +30,10 @@ COPY domain/ ./domain/
 COPY infrastructure/ ./infrastructure/
 COPY application/ ./application/
 COPY presentation/ ./presentation/
+COPY frontend/ ./frontend/
 COPY main.py ./
 
 EXPOSE 8000
 
-# Default command
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Default command dynamically binding to $PORT for Render / Cloud Run / Railway
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]

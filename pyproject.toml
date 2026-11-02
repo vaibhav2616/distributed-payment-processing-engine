@@ -1,6 +1,8 @@
 [project]
-name = "infrastructure-boilerplate"
-version = "0.1.0"
+name = "distributed-payment-processing-engine"
+version = "1.0.0"
+description = "Distributed Payment Processing Engine with Double-Entry Ledger, Outbox Relay, and Idempotency Defense"
+readme = "README.md"
 dependencies = [
     "aiokafka>=0.12.0",
     "alembic>=1.14.0",

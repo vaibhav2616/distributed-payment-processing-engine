@@ -8,3 +8,5 @@ dist/
 .mypy_cache/
 .pytest_cache/
 rewrite_history.py
+
+.gemini/
