@@ -146,6 +146,16 @@ class PaymentModel(Base):
     )
 
     # ------------------------------------------------------------------
+    # Optional user ownership (multi-tenant isolation)
+    # ------------------------------------------------------------------
+    user_id: Mapped[str | None] = mapped_column(
+        String,
+        nullable=True,
+        index=True,
+        comment="Optional owning user ID for consumer/merchant isolation.",
+    )
+
+    # ------------------------------------------------------------------
     # Gateway & failure metadata
     # ------------------------------------------------------------------
     gateway_ref: Mapped[str | None] = mapped_column(
@@ -330,4 +340,127 @@ class LedgerEntryModel(Base):
     transaction: Mapped["LedgerTransactionModel"] = relationship(
         "LedgerTransactionModel",
         back_populates="entries",
+    )
+
+
+class UserModel(Base):
+    """Persisted merchant or consumer account."""
+
+    __tablename__ = "users"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    email: Mapped[str] = mapped_column(String, nullable=False, unique=True, index=True)
+    phone: Mapped[str | None] = mapped_column(String, nullable=True)
+    password_hash: Mapped[str] = mapped_column(String, nullable=False)
+    role: Mapped[str] = mapped_column(String, nullable=False, default="consumer")
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    status: Mapped[str] = mapped_column(String, nullable=False, default="ACTIVE")
+    preferred_currency: Mapped[str] = mapped_column(String(3), nullable=False, default="INR")
+    theme: Mapped[str] = mapped_column(String, nullable=False, default="dark")
+    timezone: Mapped[str] = mapped_column(String, nullable=False, default="Asia/Kolkata")
+    gateway_cascade: Mapped[str] = mapped_column(
+        String,
+        nullable=False,
+        default="HDFC Nodal -> ICICI Acquirer -> Axis Backup",
+    )
+    payout_rail: Mapped[str] = mapped_column(String, nullable=False, default="IMPS")
+    wallet_balance: Mapped[Decimal] = mapped_column(
+        Numeric(precision=18, scale=4, asdecimal=True),
+        nullable=False,
+        default=Decimal("0.0000"),
+    )
+    bank_name: Mapped[str | None] = mapped_column(String, nullable=True)
+    account_number: Mapped[str | None] = mapped_column(String, nullable=True)
+    ifsc: Mapped[str | None] = mapped_column(String, nullable=True)
+    vpa: Mapped[str | None] = mapped_column(String, nullable=True)
+    business_name: Mapped[str | None] = mapped_column(String, nullable=True)
+    gstin: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+    )
+
+
+class ActivityLogModel(Base):
+    """Structured audit/activity log entry for user, payment, and admin actions."""
+
+    __tablename__ = "activity_logs"
+
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid.uuid4()),
+    )
+    user_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    user_email: Mapped[str | None] = mapped_column(String, nullable=True)
+    user_name: Mapped[str | None] = mapped_column(String, nullable=True)
+    user_role: Mapped[str | None] = mapped_column(String, nullable=True)
+    action: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    category: Mapped[str] = mapped_column(String, nullable=False, default="general", index=True)
+    resource_type: Mapped[str | None] = mapped_column(String, nullable=True)
+    resource_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    detail: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    metadata_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    ip_address: Mapped[str | None] = mapped_column(String, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        index=True,
+    )
+
+
+class UserStateItemModel(Base):
+    """Per-user isolated state items (cards, VPAs, payouts, payment links, disputes)."""
+
+    __tablename__ = "user_state_items"
+
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid.uuid4()),
+    )
+    user_id: Mapped[str] = mapped_column(
+        String,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    item_type: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    payload_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        index=True,
+    )
+
+
+class DemoAccessRequestModel(Base):
+    """Sandbox / walkthrough demo access request awaiting or reviewed by hidden admin."""
+
+    __tablename__ = "demo_access_requests"
+
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: f"dreq_{uuid.uuid4().hex[:12]}",
+    )
+    user_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String, nullable=False)
+    email: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    phone: Mapped[str] = mapped_column(String, nullable=False)
+    requested_role: Mapped[str] = mapped_column(String, nullable=False, default="walkthrough")
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String, nullable=False, default="PENDING", index=True)
+    grant_token: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    admin_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
+        index=True,
     )

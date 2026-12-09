@@ -43,7 +43,7 @@ from dataclasses import dataclass
 import structlog
 from sqlalchemy import select, update
 
-from infrastructure.database.session import async_session_maker
+from infrastructure.database.session import async_session_maker, is_postgres_available
 from infrastructure.database.models import OutboxEventModel
 from infrastructure.messaging.kafka_producer import kafka_producer
 
@@ -169,9 +169,27 @@ async def poll_outbox_events() -> None:
     docstring so that PostgreSQL connections are never held during Kafka I/O.
     """
     logger.info("outbox_relay_started", poll_interval=_POLL_INTERVAL_SECONDS)
+    pg_unavailable_logged = False
+    backoff_seconds = _POLL_INTERVAL_SECONDS
 
     while True:
         try:
+            if not await is_postgres_available(timeout_seconds=1.0):
+                if not pg_unavailable_logged:
+                    logger.warning(
+                        "outbox_relay_postgres_unavailable",
+                        backoff_seconds=backoff_seconds,
+                    )
+                    pg_unavailable_logged = True
+                await asyncio.sleep(backoff_seconds)
+                backoff_seconds = min(30, max(5, backoff_seconds * 2))
+                continue
+
+            if pg_unavailable_logged:
+                logger.info("outbox_relay_postgres_restored")
+                pg_unavailable_logged = False
+            backoff_seconds = _POLL_INTERVAL_SECONDS
+
             # ── PHASE 1: Short transaction — claim & mark SENDING ──────────
             batch: list[_PendingEvent] = await _phase1_lock_and_mark(_BATCH_SIZE)
 
@@ -242,8 +260,11 @@ async def poll_outbox_events() -> None:
                             await _phase3_finalise(event.id, "PENDING", new_retry_count)
                         # Do NOT break the batch — continue to the next event.
 
+        except asyncio.CancelledError:
+            logger.info("outbox_relay_stopped")
+            raise
         except Exception as exc:
-            logger.error("outbox_relay_poll_error", error=str(exc))
+            logger.warning("outbox_relay_poll_error", error=str(exc))
 
         await asyncio.sleep(_POLL_INTERVAL_SECONDS)
 

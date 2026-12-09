@@ -66,6 +66,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import uuid
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Callable
@@ -304,7 +305,7 @@ class BackgroundReconciliationEngine:
 
             gw_status: str = gw_response.get("status", "")
 
-            if gw_status == _GW_SUCCESS:
+            if gw_status in (_GW_SUCCESS, "CAPTURED"):
                 return await self._handle_success(uow, payment, gw_response, log)
             else:
                 return await self._handle_failure(uow, payment, gw_response, log)
@@ -326,7 +327,7 @@ class BackgroundReconciliationEngine:
         Build a zero-sum LedgerTransaction.
         Enqueue payment.captured outbox event.
         """
-        gateway_ref: str = gw_response.get("reference", "")
+        gateway_ref: str = gw_response.get("reference") or gw_response.get("gateway_reference") or ""
 
         # Domain state machine — raises InvalidStateTransitionError if wrong state.
         payment.authorize(gateway_ref=gateway_ref)
@@ -336,7 +337,9 @@ class BackgroundReconciliationEngine:
         # internally, so an imbalanced entry set is impossible to persist.
         amount: Decimal = payment.amount   # already Decimal; no float cast ever
         currency: str = payment.currency
+        txn_id = str(uuid.uuid4())
         ledger_txn = LedgerTransaction.build(
+            transaction_id=txn_id,
             reference=payment.payment_id,
             description=(
                 f"Reconciled payment capture — txn {payment.transaction_id}, "
@@ -344,13 +347,13 @@ class BackgroundReconciliationEngine:
             ),
             entries=[
                 LedgerEntry.debit(
-                    transaction_id="",           # re-stamped by build()
+                    transaction_id=txn_id,
                     account_id=_ACCOUNT_RECEIVABLE,
                     amount=amount,
                     currency=currency,
                 ),
                 LedgerEntry.credit(
-                    transaction_id="",           # re-stamped by build()
+                    transaction_id=txn_id,
                     account_id=_ACCOUNT_GW_PAYABLE,
                     amount=amount,
                     currency=currency,

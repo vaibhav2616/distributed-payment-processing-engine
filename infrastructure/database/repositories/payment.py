@@ -1,15 +1,27 @@
 """SQLAlchemy concrete implementation of AbstractPaymentRepository."""
 from __future__ import annotations
 
+import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, select
-from sqlalchemy.exc import OperationalError
+from sqlalchemy import func, or_, select
+from sqlalchemy.exc import DataError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from domain.entities.payment import PaymentAggregate, PaymentStatus
+from domain.exceptions import ConcurrentUpdateException
 from domain.interfaces.repository import AbstractPaymentRepository
 from infrastructure.database.models import PaymentModel
+
+
+def _is_valid_uuid(value: str | None) -> bool:
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        uuid.UUID(value)
+        return True
+    except (ValueError, AttributeError, TypeError):
+        return False
 
 
 class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
@@ -28,6 +40,7 @@ class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
             gateway_ref=entity.gateway_ref,
             amount_refunded=entity.amount_refunded,
             failure_reason=entity.failure_reason,
+            user_id=entity.user_id,
             created_at=entity.created_at,
             updated_at=entity.updated_at,
         )
@@ -44,6 +57,7 @@ class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
             gateway_ref=model.gateway_ref,
             amount_refunded=model.amount_refunded,
             failure_reason=model.failure_reason,
+            user_id=getattr(model, "user_id", None),
             created_at=model.created_at,
             updated_at=model.updated_at,
         )
@@ -69,6 +83,8 @@ class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
         return self._to_entity(model) if model else None
 
     async def get_by_payment_id(self, payment_id: str) -> PaymentAggregate | None:
+        if not _is_valid_uuid(payment_id):
+            return None
         stmt = select(PaymentModel).where(PaymentModel.payment_id == payment_id)
         result = await self._session.execute(stmt)
         model = result.scalar_one_or_none()
@@ -134,6 +150,8 @@ class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
         lock we confirm the status is still ``PENDING``; if not, we return ``None``
         and the caller rolls back without making any state change.
         """
+        if not _is_valid_uuid(payment_id):
+            return None
         try:
             stmt = (
                 select(PaymentModel)
@@ -142,8 +160,8 @@ class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
             )
             result = await self._session.execute(stmt)
             model = result.scalar_one_or_none()
-        except OperationalError:
-            # Row is locked by another transaction — skip without blocking.
+        except (OperationalError, DataError):
+            # Row is locked by another transaction (or invalid UUID data) — skip without blocking.
             return None
 
         if model is None:
@@ -155,27 +173,63 @@ class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
 
         return self._to_entity(model)
 
+    async def lock_by_id(
+        self,
+        payment_id: str,
+    ) -> PaymentAggregate | None:
+        """
+        Acquire a SELECT ... FOR UPDATE NOWAIT lock on a single payment row
+        by ``payment_id``.
+
+        Raises:
+            ConcurrentUpdateException: If the row is currently locked by another process.
+        """
+        if not _is_valid_uuid(payment_id):
+            return None
+
+        stmt = (
+            select(PaymentModel)
+            .where(PaymentModel.payment_id == payment_id)
+            .with_for_update(nowait=True)
+        )
+        try:
+            result = await self._session.execute(stmt)
+            model = result.scalar_one_or_none()
+        except OperationalError as exc:
+            raise ConcurrentUpdateException(
+                f"Payment '{payment_id}' is locked by another process.",
+                detail=f"Row with payment_id '{payment_id}' is currently locked by a concurrent transaction.",
+            ) from exc
+        except DataError:
+            return None
+
+        if model is None:
+            return None
+
+        return self._to_entity(model)
+
     async def lock_by_reference_id(
         self,
         reference_id: str,
     ) -> PaymentAggregate | None:
         """
         Acquire a SELECT ... FOR UPDATE NOWAIT lock on a payment row by reference_id.
-        Matches by payment_id, gateway_ref, or transaction_id.
+        Matches by payment_id, gateway_ref, transaction_id, or idempotency_key.
 
         Raises:
             ConcurrentUpdateException: If the row is locked by another transaction.
         """
-        from domain.exceptions import ConcurrentUpdateException
+        conditions = [
+            PaymentModel.gateway_ref == reference_id,
+            PaymentModel.transaction_id == reference_id,
+            PaymentModel.idempotency_key == reference_id,
+        ]
+        if _is_valid_uuid(reference_id):
+            conditions.insert(0, PaymentModel.payment_id == reference_id)
 
         stmt = (
             select(PaymentModel)
-            .where(
-                (PaymentModel.payment_id == reference_id)
-                | (PaymentModel.gateway_ref == reference_id)
-                | (PaymentModel.transaction_id == reference_id)
-                | (PaymentModel.idempotency_key == reference_id)
-            )
+            .where(or_(*conditions))
             .with_for_update(nowait=True)
         )
         try:
@@ -186,6 +240,8 @@ class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
                 f"Payment with reference_id '{reference_id}' is locked by another process.",
                 detail=f"Row with reference_id '{reference_id}' is currently locked by a concurrent transaction.",
             ) from exc
+        except DataError:
+            return None
 
         if model is None:
             return None
@@ -197,26 +253,36 @@ class SqlAlchemyPaymentRepository(AbstractPaymentRepository):
         limit: int = 50,
         offset: int = 0,
         status: PaymentStatus | None = None,
+        user_id: str | None = None,
     ) -> list[PaymentAggregate]:
         """
-        Query PaymentModel, apply optional status filter, order by created_at desc,
-        apply limit and offset, and return list of PaymentAggregate entities.
+        Query PaymentModel, apply optional status and user_id filters,
+        order by created_at desc, apply limit and offset, and return list of
+        PaymentAggregate entities.
         """
         stmt = select(PaymentModel)
         if status is not None:
             stmt = stmt.where(PaymentModel.status == status)
+        if user_id is not None:
+            stmt = stmt.where(PaymentModel.user_id == user_id)
         stmt = stmt.order_by(PaymentModel.created_at.desc()).offset(offset).limit(limit)
         result = await self._session.execute(stmt)
         models = result.scalars().all()
         return [self._to_entity(m) for m in models]
 
-    async def count(self, status: PaymentStatus | None = None) -> int:
+    async def count(
+        self,
+        status: PaymentStatus | None = None,
+        user_id: str | None = None,
+    ) -> int:
         """
-        Return the total count of payments, optionally filtered by status.
+        Return the total count of payments, optionally filtered by status and user_id.
         """
         stmt = select(func.count()).select_from(PaymentModel)
         if status is not None:
             stmt = stmt.where(PaymentModel.status == status)
+        if user_id is not None:
+            stmt = stmt.where(PaymentModel.user_id == user_id)
         result = await self._session.execute(stmt)
         return result.scalar_one() or 0
 

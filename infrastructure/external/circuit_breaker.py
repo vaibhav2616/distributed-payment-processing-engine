@@ -198,15 +198,18 @@ class RedisCircuitBreaker:
         If in HALF-OPEN state: resets breaker to CLOSED.
         If in CLOSED state: resets consecutive failure count to 0.
         """
-        current_state = await self.get_state()
-        await self.redis.delete(
-            self.failure_key,
-            self.open_key,
-            self.tripped_key,
-            self.half_open_probe_key,
-        )
-        if current_state == CircuitBreakerState.HALF_OPEN:
-            logger.info("circuit_breaker_recovered_to_closed", name=self.name)
+        try:
+            current_state = await self.get_state()
+            await self.redis.delete(
+                self.failure_key,
+                self.open_key,
+                self.tripped_key,
+                self.half_open_probe_key,
+            )
+            if current_state == CircuitBreakerState.HALF_OPEN:
+                logger.info("circuit_breaker_recovered_to_closed", name=self.name)
+        except Exception as exc:
+            logger.debug("circuit_breaker_redis_offline", error=str(exc))
 
     async def record_failure(self) -> None:
         """
@@ -215,33 +218,36 @@ class RedisCircuitBreaker:
         If in HALF-OPEN state: reverts back to OPEN with fresh 60s TTL.
         If in CLOSED state: increments failure count. If count >= 5, trips to OPEN with 60s TTL.
         """
-        current_state = await self.get_state()
+        try:
+            current_state = await self.get_state()
 
-        if current_state == CircuitBreakerState.HALF_OPEN:
-            # Probe failed: revert to OPEN for another cool_off_period
-            await self.redis.set(self.open_key, "1", ex=self.cool_off_period)
-            await self.redis.delete(self.half_open_probe_key)
-            logger.warning(
-                "circuit_breaker_probe_failed_reverting_to_open",
-                name=self.name,
-                cool_off=self.cool_off_period,
-            )
-            return
+            if current_state == CircuitBreakerState.HALF_OPEN:
+                # Probe failed: revert to OPEN for another cool_off_period
+                await self.redis.set(self.open_key, "1", ex=self.cool_off_period)
+                await self.redis.delete(self.half_open_probe_key)
+                logger.warning(
+                    "circuit_breaker_probe_failed_reverting_to_open",
+                    name=self.name,
+                    cool_off=self.cool_off_period,
+                )
+                return
 
-        # CLOSED state: increment consecutive failures
-        failures = await self.redis.incr(self.failure_key)
-        if int(failures) >= self.failure_threshold:
-            # 5 consecutive failures reached: transition to OPEN
-            await self.redis.set(self.open_key, "1", ex=self.cool_off_period)
-            await self.redis.set(self.tripped_key, "1")
-            await self.redis.delete(self.failure_key)
-            logger.error(
-                "circuit_breaker_tripped_to_open",
-                name=self.name,
-                consecutive_failures=failures,
-                threshold=self.failure_threshold,
-                cool_off=self.cool_off_period,
-            )
+            # CLOSED state: increment consecutive failures
+            failures = await self.redis.incr(self.failure_key)
+            if int(failures) >= self.failure_threshold:
+                # 5 consecutive failures reached: transition to OPEN
+                await self.redis.set(self.open_key, "1", ex=self.cool_off_period)
+                await self.redis.set(self.tripped_key, "1")
+                await self.redis.delete(self.failure_key)
+                logger.error(
+                    "circuit_breaker_tripped_to_open",
+                    name=self.name,
+                    consecutive_failures=failures,
+                    threshold=self.failure_threshold,
+                    cool_off=self.cool_off_period,
+                )
+        except Exception as exc:
+            logger.debug("circuit_breaker_redis_offline", error=str(exc))
 
     def is_failure(self, exc: BaseException) -> bool:
         """

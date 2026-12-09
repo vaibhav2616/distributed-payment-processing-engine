@@ -59,6 +59,8 @@ The net is zero, satisfying the double-entry invariant.
 from __future__ import annotations
 
 import json
+import sqlite3
+import uuid
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -77,9 +79,13 @@ from sqlalchemy.exc import IntegrityError
 
 try:
     import asyncpg
-    _INTEGRITY_ERRORS = (IntegrityError, asyncpg.exceptions.IntegrityConstraintViolationError)
+    _INTEGRITY_ERRORS = (
+        IntegrityError,
+        sqlite3.IntegrityError,
+        asyncpg.exceptions.IntegrityConstraintViolationError,
+    )
 except ImportError:  # pragma: no cover
-    _INTEGRITY_ERRORS = (IntegrityError,)
+    _INTEGRITY_ERRORS = (IntegrityError, sqlite3.IntegrityError)
 
 try:
     import httpx
@@ -120,6 +126,7 @@ class ProcessPaymentCommand:
     transaction_id: str
     idempotency_key: str = ""
     correlation_id: str = ""
+    user_id: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.amount, Decimal):
@@ -230,6 +237,7 @@ class PaymentOrchestrator:
             currency=command.currency,
             transaction_id=command.transaction_id,
             idempotency_key=command.idempotency_key,
+            user_id=command.user_id,
         )
 
         async with self._uow() as uow:
@@ -330,8 +338,11 @@ class PaymentOrchestrator:
         log.info("payment_orchestrator.phase3.start", payment_id=payment.payment_id)
 
         ledger_txn_id: str | None = None
-        gateway_ref: str | None = gateway_response.get("reference")  # type: ignore[union-attr]
-        is_success = gateway_response.get("status") == "success"      # type: ignore[union-attr]
+        gateway_ref: str | None = (
+            gateway_response.get("reference")
+            or gateway_response.get("gateway_reference")
+        )  # type: ignore[union-attr]
+        is_success = gateway_response.get("status") in ("success", "CAPTURED")  # type: ignore[union-attr]
 
         async with self._uow() as uow:
             if is_success:
@@ -343,7 +354,9 @@ class PaymentOrchestrator:
                 # 2. Build a zero-sum LedgerTransaction (double-entry)
                 amount: Decimal = payment.amount
                 currency: str = payment.currency
+                txn_id = str(uuid.uuid4())
                 ledger_txn = LedgerTransaction.build(
+                    transaction_id=txn_id,
                     reference=payment.payment_id,
                     description=(
                         f"Payment captured — txn {payment.transaction_id}, "
@@ -351,13 +364,13 @@ class PaymentOrchestrator:
                     ),
                     entries=[
                         LedgerEntry.debit(
-                            transaction_id="",   # re-stamped by build()
+                            transaction_id=txn_id,
                             account_id=_ACCOUNT_RECEIVABLE,
                             amount=amount,
                             currency=currency,
                         ),
                         LedgerEntry.credit(
-                            transaction_id="",   # re-stamped by build()
+                            transaction_id=txn_id,
                             account_id=_ACCOUNT_GW_PAYABLE,
                             amount=amount,
                             currency=currency,

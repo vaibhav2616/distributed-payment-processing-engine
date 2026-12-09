@@ -7,10 +7,14 @@ Uses structlog so all log lines automatically carry the correlation_id.
 """
 from __future__ import annotations
 
+import hashlib
+
 import httpx
 import structlog
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
+from core.config import settings
+from domain.exceptions import GatewayDeclineError
 from domain.interfaces.gateway import PaymentGatewayInterface
 from infrastructure.external.circuit_breaker import (
     CircuitBreakerOpenException,
@@ -19,12 +23,17 @@ from infrastructure.external.circuit_breaker import (
 
 logger = structlog.get_logger(__name__)
 
+_PLACEHOLDER_ACQUIRER_HOSTS: tuple[str, ...] = (
+    "api.primary-acquirer.com",
+    "api.fallback-acquirer.com",
+)
+
 
 class PaymentGatewayException(Exception):
     """Low-level infrastructure exception for gateway failures."""
 
 
-class GatewayDeclineException(Exception):
+class GatewayDeclineException(GatewayDeclineError):
     """Raised when the payment gateway definitively rejects a transaction (e.g. 4xx error)."""
     pass
 
@@ -49,6 +58,20 @@ class PaymentGatewayClient(PaymentGatewayInterface):
         self.timeout = httpx.Timeout(5.0, connect=2.0)
         self.circuit_breaker = circuit_breaker or RedisCircuitBreaker(name="payment_gateway")
 
+    def _is_simulated_mode(self, url: str | None = None) -> bool:
+        mode = getattr(settings, "GATEWAY_MODE", "auto").strip().lower()
+        if mode == "simulated":
+            return True
+        if mode == "remote":
+            return False
+        target_urls = [u for u in (url, self.primary_url, self.fallback_url) if u]
+        return any(host in target for target in target_urls for host in _PLACEHOLDER_ACQUIRER_HOSTS)
+
+    @staticmethod
+    def _deterministic_ref(prefix: str, seed_value: str) -> str:
+        digest = hashlib.sha256(seed_value.encode("utf-8")).hexdigest()[:12]
+        return f"{prefix}_{digest}"
+
     @retry(
         stop=stop_after_attempt(3),
         wait=wait_exponential(multiplier=1, min=2, max=10),
@@ -56,6 +79,30 @@ class PaymentGatewayClient(PaymentGatewayInterface):
         reraise=True,
     )
     async def _call_gateway(self, url: str, payload: dict) -> dict:
+        if self._is_simulated_mode(url):
+            source = str(payload.get("source") or payload.get("source_token") or "")
+            if source.startswith("tok_decline"):
+                return {
+                    "status": "failed",
+                    "error": "Acquirer declined transaction: card/token declined (tok_decline).",
+                }
+            seed_val = str(
+                payload.get("idempotency_key")
+                or payload.get("transaction_id")
+                or payload.get("reference_id")
+                or source
+                or "default"
+            )
+            gw_ref = self._deterministic_ref("gw_hdfc", seed_val)
+            return {
+                "status": "success",
+                "gateway_status": "CAPTURED",
+                "gateway_reference": gw_ref,
+                "reference": gw_ref,
+                "reference_id": gw_ref,
+                "acquirer": "HDFC Nodal Acquirer",
+            }
+
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             response = await client.post(f"{url}/charge", json=payload)
             if response.status_code >= 500:
@@ -113,6 +160,17 @@ class PaymentGatewayClient(PaymentGatewayInterface):
             httpx.TimeoutException: On network timeout.
         """
         async with self.circuit_breaker:
+            if self._is_simulated_mode(self.primary_url):
+                logger.info("gateway_verify_status_simulated", idempotency_key=idempotency_key)
+                gw_ref = self._deterministic_ref("gw_hdfc", idempotency_key)
+                return {
+                    "status": "success",
+                    "gateway_status": "CAPTURED",
+                    "gateway_reference": gw_ref,
+                    "reference": gw_ref,
+                    "acquirer": "HDFC Nodal Acquirer",
+                }
+
             verify_timeout = httpx.Timeout(10.0, connect=3.0)
             async with httpx.AsyncClient(timeout=verify_timeout) as client:
                 logger.info("gateway_verify_status", idempotency_key=idempotency_key)
@@ -135,6 +193,24 @@ class PaymentGatewayClient(PaymentGatewayInterface):
         Initiate a refund with the acquirer. Protected by the circuit breaker.
         """
         async with self.circuit_breaker:
+            if self._is_simulated_mode(self.primary_url):
+                logger.info(
+                    "gateway_refund_simulated",
+                    reference_id=reference_id,
+                    amount=amount,
+                )
+                if str(reference_id).startswith("tok_decline") or str(idempotency_key).startswith("tok_decline"):
+                    raise GatewayDeclineException("Acquirer declined refund (tok_decline).")
+                rf_ref = self._deterministic_ref("rf_hdfc", f"{reference_id}:{idempotency_key}")
+                return {
+                    "status": "REFUNDED",
+                    "gateway_reference": rf_ref,
+                    "reference": rf_ref,
+                    "reference_id": reference_id,
+                    "amount": amount,
+                    "acquirer": "HDFC Nodal Acquirer",
+                }
+
             refund_timeout = httpx.Timeout(8.0, connect=2.0)
             payload = {
                 "reference_id": reference_id,
