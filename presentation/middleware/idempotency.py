@@ -15,21 +15,42 @@ import json
 import hashlib
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
+from core.security import USER_SESSION_COOKIE, verify_user_token
 from infrastructure.cache.redis import redis_client
+
+
+def _resolve_user_scope(request: Request) -> str:
+    raw_auth = (request.headers.get("authorization") or "").strip()
+    cookie_tok = (request.cookies.get(USER_SESSION_COOKIE) or "").strip()
+    token_candidate = raw_auth[7:].strip() if raw_auth.lower().startswith("bearer ") else cookie_tok
+    if token_candidate:
+        claims = verify_user_token(token_candidate)
+        if claims and claims.get("sub"):
+            return f"usr:{claims['sub']}"
+        return hashlib.sha256(token_candidate.encode("utf-8")).hexdigest()[:16]
+    if raw_auth or cookie_tok:
+        return hashlib.sha256(f"{raw_auth}|{cookie_tok}".encode("utf-8")).hexdigest()[:16]
+    return "anon"
 
 
 class IdempotencyMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
-        if request.method != "POST":
+        if request.method != "POST" or not request.url.path.startswith("/api/v1/payments"):
             return await call_next(request)
 
         idempotency_key = request.headers.get("Idempotency-Key") or request.headers.get("X-Idempotency-Key")
         if not idempotency_key:
             return await call_next(request)
 
-        cache_key = f"idempotency:resp:{idempotency_key}"
-        hash_key = f"idempotency:hash:{idempotency_key}"
-        lock_key = f"idempotency:lock:{idempotency_key}"
+        user_scope = _resolve_user_scope(request)
+        endpoint_path = request.url.path.rstrip("/") or "/"
+        scope_digest = hashlib.sha256(
+            f"{user_scope}:{request.method}:{endpoint_path}:{idempotency_key}".encode("utf-8")
+        ).hexdigest()
+
+        cache_key = f"idempotency:resp:{scope_digest}"
+        hash_key = f"idempotency:hash:{scope_digest}"
+        lock_key = f"idempotency:lock:{scope_digest}"
 
         # 0. Hash the canonicalized request payload
         #    Parsing as JSON and re-serializing with sorted keys ensures that
@@ -99,7 +120,7 @@ class IdempotencyMiddleware(BaseHTTPMiddleware):
             # 3. Cache successful responses for idempotent replay
             if response.status_code in (200, 201, 202, 422):
                 body = [section async for section in response.body_iterator]
-                raw_body = b"".join(body).decode()
+                raw_body = b"".join(body).decode("utf-8", errors="replace")
 
                 async def _body_iter(chunks: list) -> ...:
                     for chunk in chunks:

@@ -484,7 +484,8 @@ def test_get_payment_ledger_404_not_found():
 
 def test_frontend_dashboard_served():
     """
-    Test that the root and dashboard routes serve the single-file frontend HTML.
+    Test that public frontend/portal routes serve HTML cleanly without admin leaks,
+    while legacy/guessable admin/dev routes (/dev, /developer, /portal/admin) return 404.
     """
     response = client.get("/dashboard")
     assert response.status_code == 200
@@ -495,16 +496,30 @@ def test_frontend_dashboard_served():
     assert root_resp.status_code == 200
     assert "text/html" in root_resp.headers["content-type"]
     assert "PaymentEngine" in root_resp.text
+    assert 'data-portal="auth"' in root_resp.text
+    assert '<section class="page active" id="page-auth-hub">' in root_resp.text
 
-    dev_resp = client.get("/dev")
-    assert dev_resp.status_code == 200
-    assert "text/html" in dev_resp.headers["content-type"]
-    assert "PaymentEngine" in dev_resp.text
+    # Legacy dev/admin routes must return 404 (R5 hidden admin isolation)
+    for forbidden_route in ("/dev", "/developer", "/portal/admin"):
+        forbidden_resp = client.get(forbidden_route)
+        assert forbidden_resp.status_code == 404, f"Expected 404 for {forbidden_route}, got {forbidden_resp.status_code}"
 
-    developer_resp = client.get("/developer")
-    assert developer_resp.status_code == 200
-    assert "text/html" in developer_resp.headers["content-type"]
-    assert "PaymentEngine" in developer_resp.text
+    # Zero admin leaks in root /
+    for leak in (
+        "_ops_ctrl",
+        "_internal_sre_mesh",
+        "ADMIN_SECRET_PATH",
+        "rail-btn-admin",
+        "page-admin-",
+        "admin-security-gate",
+        "admin2026",
+        "dppe-root-vault",
+    ):
+        assert leak not in root_resp.text, f"Admin leak {leak!r} found in /"
+
+    home_resp = client.get("/portal/home")
+    assert home_resp.status_code == 200
+    assert 'data-portal="home"' in home_resp.text
 
     customer_resp = client.get("/portal/customer")
     assert customer_resp.status_code == 200
@@ -523,10 +538,6 @@ def test_frontend_dashboard_served():
     merchant_resp = client.get("/portal/merchant")
     assert merchant_resp.status_code == 200
     assert 'data-portal="merchant"' in merchant_resp.text
-
-    admin_resp = client.get("/portal/admin")
-    assert admin_resp.status_code == 200
-    assert 'data-portal="admin"' in admin_resp.text
 
     login_resp = client.get("/login")
     assert login_resp.status_code == 200
@@ -556,6 +567,7 @@ def test_frontend_dashboard_served():
     assert stack_depth == 0, f"Unclosed <div> tags: {stack_depth}"
     assert excess_closes == 0, f"Excess </div> tags: {excess_closes}"
 
+    assert "Distributed Payment Processing Engine" in response.text
     assert "Executive Dashboard" in response.text
     assert "UPI Terminals &amp; Smart BharatQR" in response.text
     assert "Master Double-Entry Ledger" in response.text
@@ -707,11 +719,12 @@ def test_list_payments_validation_bounds():
 
 def test_home_portal_routing():
     """
-    Test that GET / and GET /portal/home serve the home portal.
+    Test that GET / serves the auth portal entry while /portal/home, /portal/merchant,
+    /login, and /checkout serve their dedicated portals.
     """
     root_resp = client.get("/")
     assert root_resp.status_code == 200
-    assert 'data-portal="home"' in root_resp.text
+    assert 'data-portal="auth"' in root_resp.text
 
     home_resp = client.get("/portal/home")
     assert home_resp.status_code == 200
@@ -720,6 +733,14 @@ def test_home_portal_routing():
     merchant_resp = client.get("/portal/merchant")
     assert merchant_resp.status_code == 200
     assert 'data-portal="merchant"' in merchant_resp.text
+
+    login_resp = client.get("/login")
+    assert login_resp.status_code == 200
+    assert 'data-portal="auth"' in login_resp.text
+
+    checkout_resp = client.get("/checkout")
+    assert checkout_resp.status_code == 200
+    assert 'data-portal="customer"' in checkout_resp.text
 
 
 @pytest.mark.asyncio

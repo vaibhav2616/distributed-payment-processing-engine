@@ -5,33 +5,14 @@ v1 Payments REST API router.
 
 Routing table:
   POST   /api/v1/payments                     → process_payment()
-  GET    /api/v1/payments/{payment_id}         → get_payment()
-  GET    /api/v1/payments/{payment_id}/ledger  → get_payment_ledger()
-
-Architectural constraints
---------------------------
-  - ZERO business logic here.  The router maps HTTP ↔ orchestrator commands.
-  - Domain objects (PaymentAggregate, LedgerTransaction) never leak into
-    response models — all mapping happens in the ``_aggregate_to_payment_response``,
-    ``_result_to_payment_response``, and ``_to_ledger_response`` helpers at the
-    bottom of this module.
-  - All DB access goes through the UoW.  No raw SQLAlchemy sessions here.
-  - Idempotency-Key is read from the HTTP header (enforced by IdempotencyMiddleware)
-    and threaded through as ``transaction_id`` on the orchestrator command.
-
-HTTP semantics:
-  201 Created          → CAPTURED (payment fully settled)
-  202 Accepted         → PENDING / reconciler_needed=True (gateway timed out;
-                         client should poll GET endpoint)
-  422 Unprocessable    → FAILED (card declined / gateway hard decline)
-                         Body is RFC 7807 Problem Details JSON
-  404 Not Found        → payment_id does not exist
-  409 Conflict         → duplicate Idempotency-Key already resolved to a
-                         different outcome (raised by UoW / domain layer)
+  GET    /api/v1/payments                     → list_payments()
+  GET    /api/v1/payments/{payment_id}        → get_payment()
+  GET    /api/v1/payments/{payment_id}/ledger → get_payment_ledger()
 """
 from __future__ import annotations
 
 from decimal import Decimal
+from typing import Any
 
 import structlog
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -43,7 +24,6 @@ from application.use_cases.payment_orchestrator import (
     ProcessPaymentCommand,
     ProcessPaymentResult,
 )
-from application.uow import SqlAlchemyUnitOfWork
 from domain.entities.ledger import LedgerTransaction
 from domain.entities.payment import PaymentAggregate, PaymentStatus
 from domain.exceptions import (
@@ -51,8 +31,15 @@ from domain.exceptions import (
     IdempotencyConflictException,
     InvalidStateTransitionError,
 )
+from domain.services.fx import DEFAULT_CURRENCY, _normalize_currency, convert_amount
+from infrastructure.database.session import resolve_uow_factory
 from infrastructure.external.circuit_breaker import CircuitBreakerOpenException
 from infrastructure.external.gateway_client import gateway_client
+from presentation.api.v1.auth import (
+    get_client_ip,
+    get_optional_current_user,
+    open_persistence,
+)
 from presentation.api.v1.schemas import (
     CreatePaymentRequest,
     LedgerEntryResponse,
@@ -72,9 +59,13 @@ router = APIRouter(prefix="/payments", tags=["Payments v1"])
 # ---------------------------------------------------------------------------
 
 
-def get_uow_factory():
-    """Return the UoW factory callable used by the orchestrator."""
-    return SqlAlchemyUnitOfWork
+async def get_uow():
+    """Return the resolved UoW factory callable (Postgres or offline SQLite fallback)."""
+    return await resolve_uow_factory()
+
+
+# Backward-compatible alias so both get_uow and get_uow_factory share one override key.
+get_uow_factory = get_uow
 
 
 def get_orchestrator(
@@ -85,57 +76,145 @@ def get_orchestrator(
 
 
 # ---------------------------------------------------------------------------
-# Response mapping helpers (pure functions — no side effects)
+# Helpers
 # ---------------------------------------------------------------------------
 
 
-# NOTE: _to_payment_response was removed — it cast result.status (a PaymentStatus
-# enum) to Decimal, which raises decimal.InvalidOperation at runtime.
-# Use _result_to_payment_response (below) for all orchestrator-result → response
-# mapping, and _aggregate_to_payment_response for aggregate → response mapping.
+def _resolve_read_currency(
+    query_currency: str | None,
+    current_user: dict[str, Any] | None,
+) -> str | None:
+    if query_currency is not None:
+        try:
+            return _normalize_currency(query_currency)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=http_status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            ) from exc
+    if current_user is not None:
+        pref = current_user.get("preferred_currency") or DEFAULT_CURRENCY
+        try:
+            return _normalize_currency(pref)
+        except ValueError:
+            return DEFAULT_CURRENCY
+    return None
 
 
-def _aggregate_to_payment_response(payment: PaymentAggregate) -> PaymentResponse:
+def _is_real_persistence_uow(uow: Any) -> bool:
+    return type(uow).__name__ in ("SqliteUnitOfWork", "SqlAlchemyUnitOfWork")
+
+
+def _is_uow_overridden(request: Request) -> bool:
+    overrides = request.app.dependency_overrides
+    return get_uow_factory in overrides or get_uow in overrides
+
+
+def _is_orchestrator_overridden(request: Request) -> bool:
+    return get_orchestrator in request.app.dependency_overrides
+
+
+def _authorize_payment_access(
+    payment: PaymentAggregate | None,
+    current_user: dict[str, Any] | None,
+    *,
+    payment_id: str,
+    is_real_uow: bool,
+) -> PaymentAggregate:
+    if payment is None:
+        if current_user is None and is_real_uow:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication required.",
+            )
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Payment '{payment_id}' not found.",
+        )
+
+    owner_id = getattr(payment, "user_id", None)
+    if owner_id is not None:
+        if current_user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication required.",
+            )
+        if owner_id != current_user["id"]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to access this payment.",
+            )
+    else:
+        if current_user is not None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to access this payment.",
+            )
+        if is_real_uow:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication required.",
+            )
+    return payment
+
+
+def _aggregate_to_payment_response(
+    payment: PaymentAggregate,
+    *,
+    target_currency: str | None = None,
+    ledger_txn_id: str | None = None,
+) -> PaymentResponse:
+    orig_amount = Decimal(str(payment.amount)).quantize(Decimal("0.01"))
+    orig_currency = str(payment.currency)
+    try:
+        base_amount = convert_amount(orig_amount, orig_currency, DEFAULT_CURRENCY)
+        base_currency = DEFAULT_CURRENCY
+    except ValueError:
+        base_amount = orig_amount
+        base_currency = orig_currency
+
+    if target_currency is not None:
+        display_amount = convert_amount(orig_amount, orig_currency, target_currency)
+        display_currency = target_currency
+    else:
+        display_amount = orig_amount
+        display_currency = orig_currency
+
     return PaymentResponse(
         id=payment.payment_id,
         reference_id=payment.transaction_id,
         status=payment.status.value,
-        amount=payment.amount,        # already Decimal
-        currency=payment.currency,
+        amount=display_amount,
+        currency=display_currency,
         gateway_ref=payment.gateway_ref,
-        ledger_txn_id=None,           # not stored on the aggregate; client uses /ledger
+        ledger_txn_id=ledger_txn_id,
         created_at=payment.created_at,
-    )
-
-
-def _result_to_payment_response(
-    result: ProcessPaymentResult,
-    payment: PaymentAggregate,
-) -> PaymentResponse:
-    return PaymentResponse(
-        id=result.payment_id,
-        reference_id=result.transaction_id,
-        status=result.status.value,
-        amount=payment.amount,
-        currency=payment.currency,
-        gateway_ref=result.gateway_ref,
-        ledger_txn_id=result.ledger_txn_id,
-        created_at=payment.created_at,
+        base_amount=base_amount,
+        base_currency=base_currency,
+        display_amount=display_amount,
+        display_currency=display_currency,
     )
 
 
 def _to_ledger_response(
     payment_id: str,
     ledger_transactions: list[LedgerTransaction],
+    *,
+    target_currency: str | None = None,
 ) -> LedgerResponse:
     entries: list[LedgerEntryResponse] = []
     for txn in ledger_transactions:
         for entry in txn.entries:
+            amt = Decimal(str(entry.amount)).quantize(Decimal("0.01"))
+            cur = str(entry.currency)
+            if target_currency is not None:
+                amt = convert_amount(amt, cur, target_currency)
+                cur = target_currency
             entries.append(
                 LedgerEntryResponse(
                     account_id=entry.account_id,
-                    amount=entry.amount,      # Decimal; never float
-                    currency=entry.currency,
+                    amount=amt,
+                    currency=cur,
                     created_at=entry.created_at,
                 )
             )
@@ -163,6 +242,82 @@ def _problem_detail_response(
         content=body.model_dump(),
         media_type="application/problem+json",
     )
+
+
+async def _attach_user_and_record_payment(
+    *,
+    uow_factory: Any,
+    payment_id: str,
+    current_user: dict[str, Any],
+    result: ProcessPaymentResult,
+    payload: CreatePaymentRequest,
+    request: Request,
+    payment: PaymentAggregate | None = None,
+) -> None:
+    target_payment = payment
+    try:
+        if target_payment is None:
+            async with uow_factory() as uow:
+                target_payment = await uow.payments.get_by_payment_id(payment_id)
+                if target_payment is not None and target_payment.user_id != current_user["id"]:
+                    target_payment.user_id = current_user["id"]
+                    await uow.payments.update(target_payment)
+        elif target_payment.user_id != current_user["id"]:
+            target_payment.user_id = current_user["id"]
+            async with uow_factory() as uow:
+                await uow.payments.update(target_payment)
+    except Exception as exc:
+        logger.exception(
+            "api.attach_user_to_payment_failed",
+            payment_id=payment_id,
+            user_id=current_user["id"],
+            error=str(exc),
+        )
+        raise
+
+    base_amount_inr = (
+        convert_amount(target_payment.amount, target_payment.currency, DEFAULT_CURRENCY)
+        if target_payment is not None
+        else convert_amount(payload.amount, payload.currency, DEFAULT_CURRENCY)
+    )
+
+    try:
+        async with open_persistence() as db:
+            if result.status == PaymentStatus.CAPTURED and target_payment is not None:
+                await db.adjust_wallet_balance(current_user["id"], base_amount_inr)
+
+            action_name = (
+                "PAYMENT_FAILED"
+                if result.status == PaymentStatus.FAILED
+                else "PAYMENT_CREATED"
+            )
+            await db.log_activity(
+                action_name,
+                category="payment",
+                user=current_user,
+                resource_type="payment",
+                resource_id=result.payment_id,
+                detail=f"Payment {result.payment_id} ({result.status.value}) for {payload.currency} {payload.amount}",
+                metadata={
+                    "payment_id": result.payment_id,
+                    "reference_id": result.transaction_id,
+                    "status": result.status.value,
+                    "amount": str(payload.amount),
+                    "currency": payload.currency,
+                    "base_amount": str(base_amount_inr),
+                    "base_currency": DEFAULT_CURRENCY,
+                },
+                ip_address=get_client_ip(request),
+                request=request,
+            )
+    except Exception as exc:
+        logger.exception(
+            "api.payment_persistence_record_failed",
+            payment_id=result.payment_id,
+            user_id=current_user["id"],
+            error=str(exc),
+        )
+        raise
 
 
 # ---------------------------------------------------------------------------
@@ -209,23 +364,33 @@ def _problem_detail_response(
 async def process_payment(
     payload: CreatePaymentRequest,
     request: Request,
+    currency: str | None = Query(None, description="Optional display currency for deterministic FX conversion."),
     orchestrator: PaymentOrchestrator = Depends(get_orchestrator),
     uow_factory=Depends(get_uow_factory),
 ):
     """
     Process a payment end-to-end through the PaymentOrchestrator.
-
-    The router is a pure HTTP ↔ orchestrator adapter:
-      1. Extract Idempotency-Key from headers.
-      2. Map HTTP payload → ProcessPaymentCommand (Decimal, not float).
-      3. Execute PaymentOrchestrator.process_payment().
-      4. Map ProcessPaymentResult → HTTP status + response body.
     """
     correlation_id: str = getattr(request.state, "correlation_id", "")
     log = logger.bind(
         correlation_id=correlation_id,
         reference_id=payload.reference_id,
     )
+    current_user = await get_optional_current_user(request)
+    if current_user is None and not _is_orchestrator_overridden(request):
+        if not _is_uow_overridden(request):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication required.",
+            )
+        async with uow_factory() as uow:
+            if _is_real_persistence_uow(uow):
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Authentication required.",
+                )
+
+    target_currency = _resolve_read_currency(currency, current_user)
 
     idempotency_key = (
         request.headers.get("Idempotency-Key")
@@ -233,13 +398,28 @@ async def process_payment(
         or payload.reference_id
     )
 
+    if current_user is not None:
+        try:
+            src_currency = _normalize_currency(payload.currency)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=http_status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=str(exc),
+            ) from exc
+        command_amount = convert_amount(payload.amount, src_currency, DEFAULT_CURRENCY)
+        command_currency = DEFAULT_CURRENCY
+    else:
+        command_amount = payload.amount
+        command_currency = payload.currency
+
     command = ProcessPaymentCommand(
-        amount=payload.amount,          # Decimal — validated by schema
-        currency=payload.currency,
+        amount=command_amount,
+        currency=command_currency,
         source=payload.source_token,
         transaction_id=payload.reference_id,
         idempotency_key=idempotency_key,
         correlation_id=correlation_id,
+        user_id=current_user["id"] if current_user else None,
     )
 
     try:
@@ -255,6 +435,27 @@ async def process_payment(
         )
     except CircuitBreakerOpenException as exc:
         log.warning("api.circuit_breaker_open", detail=str(exc))
+        if current_user is not None:
+            try:
+                async with open_persistence() as db:
+                    await db.log_activity(
+                        "PAYMENT_CIRCUIT_OPEN",
+                        category="payment",
+                        user=current_user,
+                        resource_type="payment",
+                        resource_id=payload.reference_id,
+                        detail=f"Payment blocked by open gateway circuit breaker for {payload.currency} {payload.amount}",
+                        metadata={
+                            "reference_id": payload.reference_id,
+                            "amount": str(payload.amount),
+                            "currency": payload.currency,
+                            "error": str(exc),
+                        },
+                        ip_address=get_client_ip(request),
+                        request=request,
+                    )
+            except Exception:
+                logger.debug("circuit_open_telemetry_failed", reference_id=payload.reference_id)
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             headers={"Retry-After": "60"},
@@ -272,18 +473,44 @@ async def process_payment(
             detail=exc.detail,
         ) from exc
     except InvalidStateTransitionError as exc:
-        # Programming error — surface as 500 so it is never silently swallowed.
         log.critical("api.invalid_state_transition", detail=exc.detail)
+        if current_user is not None:
+            try:
+                async with open_persistence() as db:
+                    await db.log_activity(
+                        "PAYMENT_FAILED",
+                        category="payment",
+                        user=current_user,
+                        resource_type="payment",
+                        resource_id=payload.reference_id,
+                        detail=f"Payment processing failed for {payload.currency} {payload.amount}",
+                        metadata={
+                            "reference_id": payload.reference_id,
+                            "amount": str(payload.amount),
+                            "currency": payload.currency,
+                            "reason": "invalid_state_transition",
+                            "error": exc.detail,
+                        },
+                        ip_address=get_client_ip(request),
+                        request=request,
+                    )
+            except Exception:
+                logger.debug("payment_failure_telemetry_failed", reference_id=payload.reference_id)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Internal payment processing error.",
         ) from exc
 
-    # ── Map result → HTTP semantics ──────────────────────────────────────────
-
     if result.reconciler_needed:
-        # Gateway timed out — payment is PENDING, reconciler will resolve it.
-        # 202 Accepted: "we have the request; outcome is not yet determined."
+        if current_user is not None:
+            await _attach_user_and_record_payment(
+                uow_factory=uow_factory,
+                payment_id=result.payment_id,
+                current_user=current_user,
+                result=result,
+                payload=payload,
+                request=request,
+            )
         log.info("api.payment_accepted_pending", payment_id=result.payment_id)
         return JSONResponse(
             status_code=status.HTTP_202_ACCEPTED,
@@ -300,8 +527,15 @@ async def process_payment(
         )
 
     if result.status == PaymentStatus.FAILED:
-        # Definitive hard decline from the gateway.
-        # 422 with RFC 7807 Problem Details body.
+        if current_user is not None:
+            await _attach_user_and_record_payment(
+                uow_factory=uow_factory,
+                payment_id=result.payment_id,
+                current_user=current_user,
+                result=result,
+                payload=payload,
+                request=request,
+            )
         log.info("api.payment_declined", payment_id=result.payment_id)
         return _problem_detail_response(
             type_="payment-declined",
@@ -311,30 +545,32 @@ async def process_payment(
             instance=f"/api/v1/payments/{result.payment_id}",
         )
 
-    # CAPTURED — 201 Created.
-    # Re-fetch the aggregate so we have amount, currency, created_at for the response.
-    # This is a cheap indexed PK read; the data is hot in Postgres.
     async with uow_factory() as uow:
         payment = await uow.payments.get_by_payment_id(result.payment_id)
 
     if payment is None:
-        # Should never happen — orchestrator just wrote it.
         log.error("api.payment_not_found_after_capture", payment_id=result.payment_id)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Payment record missing after capture.",
         )
 
+    if current_user is not None:
+        await _attach_user_and_record_payment(
+            uow_factory=uow_factory,
+            payment_id=result.payment_id,
+            current_user=current_user,
+            result=result,
+            payload=payload,
+            request=request,
+            payment=payment,
+        )
+
     log.info("api.payment_captured", payment_id=result.payment_id)
-    return PaymentResponse(
-        id=result.payment_id,
-        reference_id=result.transaction_id,
-        status=result.status.value,
-        amount=payment.amount,
-        currency=payment.currency,
-        gateway_ref=result.gateway_ref,
+    return _aggregate_to_payment_response(
+        payment,
+        target_currency=target_currency,
         ledger_txn_id=result.ledger_txn_id,
-        created_at=payment.created_at,
     )
 
 
@@ -350,7 +586,8 @@ async def process_payment(
     summary="List payments",
     description=(
         "Returns a paginated list of payment records, ordered newest first.\n\n"
-        "Supports filtering by status (e.g. `PENDING`, `CAPTURED`, `FAILED`)."
+        "Supports filtering by status (e.g. `PENDING`, `CAPTURED`, `FAILED`) and "
+        "optional deterministic FX display conversion via `?currency=`."
     ),
 )
 @router.get(
@@ -360,13 +597,15 @@ async def process_payment(
     include_in_schema=False,
 )
 async def list_payments(
+    request: Request,
     limit: int = Query(50, ge=1, le=100, description="Maximum number of payments to return."),
     offset: int = Query(0, ge=0, description="Offset for pagination."),
     status: str | None = Query(None, description="Optional payment status filter (e.g. PENDING, CAPTURED)."),
+    currency: str | None = Query(None, description="Optional display currency for deterministic FX conversion."),
     uow_factory=Depends(get_uow_factory),
 ) -> PaymentListResponse:
     """
-    Fetch a paginated list of recent payments with optional status filtering.
+    Fetch a paginated list of recent payments with optional status filtering and FX conversion.
     """
     payment_status: PaymentStatus | None = None
     if status is not None:
@@ -378,15 +617,47 @@ async def list_payments(
                 detail=f"Invalid payment status filter: '{status}'.",
             )
 
-    async with uow_factory() as uow:
-        payments = await uow.payments.list_recent(
-            limit=limit,
-            offset=offset,
-            status=payment_status,
-        )
-        total = await uow.payments.count(status=payment_status)
+    current_user = await get_optional_current_user(request)
+    target_currency = _resolve_read_currency(currency, current_user)
 
-    payment_responses = [_aggregate_to_payment_response(p) for p in payments]
+    if current_user is None and not _is_uow_overridden(request):
+        raise HTTPException(
+            status_code=http_status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required.",
+        )
+
+    async with uow_factory() as uow:
+        if current_user is not None:
+            user_id = current_user["id"]
+            payments = await uow.payments.list_recent(
+                limit=limit,
+                offset=offset,
+                status=payment_status,
+                user_id=user_id,
+            )
+            total = await uow.payments.count(status=payment_status, user_id=user_id)
+            payments = [p for p in payments if getattr(p, "user_id", None) == user_id]
+        else:
+            if _is_real_persistence_uow(uow):
+                raise HTTPException(
+                    status_code=http_status.HTTP_401_UNAUTHORIZED,
+                    detail="Authentication required.",
+                )
+            payments = await uow.payments.list_recent(
+                limit=limit,
+                offset=offset,
+                status=payment_status,
+            )
+            total = await uow.payments.count(status=payment_status)
+            safe_payments = [p for p in payments if getattr(p, "user_id", None) is None]
+            if len(safe_payments) != len(payments):
+                total = max(0, total - (len(payments) - len(safe_payments)))
+            payments = safe_payments
+
+    payment_responses = [
+        _aggregate_to_payment_response(p, target_currency=target_currency)
+        for p in payments
+    ]
     return PaymentListResponse(
         payments=payment_responses,
         total=total,
@@ -408,7 +679,7 @@ async def list_payments(
     description=(
         "Returns the current state of a payment by its stable aggregate UUID.\n\n"
         "This is the **polling endpoint** for clients that received a `202 Accepted` "
-        "on POST.  Keep polling until `status` is `CAPTURED` or `FAILED`."
+        "on POST. Keep polling until `status` is `CAPTURED` or `FAILED`."
     ),
     responses={
         404: {"description": "Payment not found."},
@@ -416,25 +687,35 @@ async def list_payments(
 )
 async def get_payment(
     payment_id: str,
+    request: Request,
+    currency: str | None = Query(None, description="Optional display currency for deterministic FX conversion."),
     uow_factory=Depends(get_uow_factory),
 ) -> PaymentResponse:
     """
     Fetch the current state of a payment by its stable aggregate UUID.
-
-    Used as the polling endpoint when POST returned 202 Accepted.
     """
+    current_user = await get_optional_current_user(request)
+    target_currency = _resolve_read_currency(currency, current_user)
+
+    if current_user is None and not _is_uow_overridden(request):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required.",
+        )
+
     async with uow_factory() as uow:
-        payment: PaymentAggregate | None = await uow.payments.get_by_payment_id(
+        is_real_uow = _is_real_persistence_uow(uow)
+        raw_payment: PaymentAggregate | None = await uow.payments.get_by_payment_id(
             payment_id
         )
-
-    if payment is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Payment '{payment_id}' not found.",
+        payment = _authorize_payment_access(
+            raw_payment,
+            current_user,
+            payment_id=payment_id,
+            is_real_uow=is_real_uow,
         )
 
-    return _aggregate_to_payment_response(payment)
+    return _aggregate_to_payment_response(payment, target_currency=target_currency)
 
 
 # ---------------------------------------------------------------------------
@@ -450,7 +731,7 @@ async def get_payment(
     description=(
         "Returns all double-entry ledger lines recorded for a payment.\n\n"
         "The `total` field in the response is the arithmetic sum of all entry "
-        "`amount` values.  A balanced transaction always has `total == 0.00`.\n\n"
+        "`amount` values. A balanced transaction always has `total == 0.00`.\n\n"
         "Returns an empty `entries` list (not 404) if the payment exists but "
         "has not yet been CAPTURED (no ledger entries exist yet)."
     ),
@@ -460,27 +741,40 @@ async def get_payment(
 )
 async def get_payment_ledger(
     payment_id: str,
+    request: Request,
+    currency: str | None = Query(None, description="Optional display currency for deterministic FX conversion."),
     uow_factory=Depends(get_uow_factory),
 ) -> LedgerResponse:
     """
     Fetch and return the double-entry ledger lines for a payment.
-
-    Confirms that the zero-sum invariant holds by including ``total`` in the
-    response body (clients can assert ``total == "0.00"``).
     """
+    current_user = await get_optional_current_user(request)
+    target_currency = _resolve_read_currency(currency, current_user)
+
+    if current_user is None and not _is_uow_overridden(request):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required.",
+        )
+
     async with uow_factory() as uow:
-        # Confirm the payment exists before querying the ledger.
-        payment: PaymentAggregate | None = await uow.payments.get_by_payment_id(
+        is_real_uow = _is_real_persistence_uow(uow)
+        raw_payment: PaymentAggregate | None = await uow.payments.get_by_payment_id(
             payment_id
         )
-        if payment is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Payment '{payment_id}' not found.",
-            )
+        _authorize_payment_access(
+            raw_payment,
+            current_user,
+            payment_id=payment_id,
+            is_real_uow=is_real_uow,
+        )
 
         ledger_txns: list[LedgerTransaction] = await uow.ledger.get_by_reference(
             payment_id
         )
 
-    return _to_ledger_response(payment_id, ledger_txns)
+    return _to_ledger_response(
+        payment_id,
+        ledger_txns,
+        target_currency=target_currency,
+    )

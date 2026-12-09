@@ -28,8 +28,13 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
             request.headers.get(CORRELATION_ID_HEADER) or str(uuid.uuid4())
         )
         request.state.correlation_id = correlation_id
+        if not getattr(request.state, "trace_id", None):
+            request.state.trace_id = correlation_id
         token = correlation_id_ctx.set(correlation_id)
-        structlog.contextvars.bind_contextvars(correlation_id=correlation_id)
+        structlog.contextvars.bind_contextvars(
+            correlation_id=correlation_id,
+            trace_id=request.state.trace_id,
+        )
 
         try:
             logger.debug(

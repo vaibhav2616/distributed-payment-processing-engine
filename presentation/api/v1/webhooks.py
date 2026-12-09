@@ -18,12 +18,12 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from application.uow import SqlAlchemyUnitOfWork
 from application.use_cases.webhook_orchestrator import (
     WebhookOrchestrator,
     WebhookResult,
 )
 from domain.exceptions import ConcurrentUpdateException, EntityNotFoundError
+from infrastructure.database.session import resolve_uow_factory
 from presentation.api.v1.dependencies import verify_webhook_signature
 
 logger = structlog.get_logger(__name__)
@@ -47,9 +47,9 @@ class GatewayWebhookRequest(BaseModel):
     )
 
 
-def get_uow_factory():
-    """Unit-of-work dependency factory."""
-    return SqlAlchemyUnitOfWork
+async def get_uow_factory():
+    """Return the resolved UoW factory callable (Postgres or offline SQLite fallback)."""
+    return await resolve_uow_factory()
 
 
 def get_webhook_orchestrator(

@@ -1,0 +1,3236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admin Console — Payment Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("dppe_admin_theme");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (err) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg-shell: #09090B;
+      --bg-canvas: #101013;
+      --bg-card: linear-gradient(180deg, #18181B, #121215);
+      --bg-kpi-card: radial-gradient(95% 90% at 88% 14%, rgba(255,255,255,0.065) 0%, transparent 70%), linear-gradient(180deg, #18181B, #121215);
+      --bg-card-flat: #151518;
+      --bg-subcard: #1C1C20;
+      --bg-input: #141418;
+      --bg-table-head: #222227;
+      --bg-row-hover: rgba(255, 255, 255, 0.035);
+      --bg-row-selected: rgba(255, 85, 26, 0.11);
+      --bg-pill: rgba(255, 255, 255, 0.06);
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #FAFAFA;
+      --text-secondary: #A1A1AA;
+      --text-muted: #8E8E98;
+      --icon-tile-bg: #FFFFFF;
+      --icon-tile-border: rgba(255, 255, 255, 0.92);
+      --icon-tile-ink: #111113;
+      --icon-tile-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+      --accent: #FF551A;
+      --accent-hover: #FF6B2C;
+      --accent-soft: rgba(255, 85, 26, 0.14);
+      --accent-text: #FF7A47;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --danger-text: #FCA5A5;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(16, 185, 129, 0.34);
+      --success-text: #34D399;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(245, 158, 11, 0.34);
+      --warning-text: #FBBF24;
+      --info-bg: rgba(59, 130, 246, 0.14);
+      --info-text: #60A5FA;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow-auth: 0 24px 64px rgba(0, 0, 0, 0.65);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg-shell: #F4F4F5;
+      --bg-canvas: #FAFAFA;
+      --bg-card: #FFFFFF;
+      --bg-kpi-card: radial-gradient(95% 90% at 88% 14%, rgba(241, 245, 249, 0.85) 0%, transparent 70%), linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      --bg-card-flat: #FFFFFF;
+      --bg-subcard: #F4F4F5;
+      --bg-input: #FFFFFF;
+      --bg-table-head: #F1F5F9;
+      --bg-row-hover: #F4F4F5;
+      --bg-row-selected: rgba(255, 85, 26, 0.08);
+      --bg-pill: #F4F4F5;
+      --border-hairline: #E4E4E7;
+      --border-strong: #D4D4D8;
+      --text-primary: #09090B;
+      --text-secondary: #52525B;
+      --text-muted: #5E5E68;
+      --icon-tile-bg: #F1F5F9;
+      --icon-tile-border: #E2E8F0;
+      --icon-tile-ink: #111113;
+      --icon-tile-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --accent: #FF551A;
+      --accent-hover: #E64810;
+      --accent-soft: rgba(255, 85, 26, 0.1);
+      --accent-text: #D93808;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --danger-text: #B91C1C;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --success-text: #047857;
+      --warning-bg: #FFFBEB;
+      --warning-border: #FDE68A;
+      --warning-text: #B45309;
+      --info-bg: #EFF6FF;
+      --info-text: #1D4ED8;
+      --shadow-card: 0 1px 3px rgba(9, 9, 11, 0.06), 0 8px 24px rgba(9, 9, 11, 0.04);
+      --shadow-auth: 0 16px 48px rgba(9, 9, 11, 0.1);
+      color-scheme: light;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    input,
+    select,
+    textarea {
+      caret-color: var(--accent);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible,
+    tr[tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-shell);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    button,
+    input,
+    select {
+      font-family: inherit;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Boot screen */
+    .boot-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg-shell);
+    }
+
+    .boot-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-card);
+    }
+
+    .spin {
+      animation: dppeSpin 0.9s linear infinite;
+    }
+
+    @keyframes dppeSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subcard);
+      color: var(--text-primary);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-row-hover);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: transparent;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-icon {
+      width: 38px;
+      padding: 0;
+    }
+
+    /* Authentication Gate */
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-shell);
+      padding: 20px;
+    }
+
+    .auth-topbar {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .auth-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 0;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow-auth);
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #FF6B2C 0%, #FF551A 45%, #D93808 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(255, 85, 26, 0.28);
+    }
+
+    .brand-mark-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+    }
+
+    .auth-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .auth-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .error-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .error-banner svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-optional {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-control {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .input-with-toggle {
+      padding-right: 40px;
+    }
+
+    .visibility-btn {
+      position: absolute;
+      right: 6px;
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .visibility-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-pill);
+    }
+
+    .auth-submit {
+      width: 100%;
+      height: 42px;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .auth-footnote {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Authenticated Console Shell */
+    .console-shell {
+      min-height: 100vh;
+      background: var(--bg-shell);
+      padding: 16px;
+    }
+
+    .console-canvas {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .console-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-identity {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .header-titles {
+      min-width: 0;
+    }
+
+    .header-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .scope-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-hairline);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22C55E;
+      flex-shrink: 0;
+    }
+
+    .header-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Bento Grid Row 1 */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .bento-card {
+      background: var(--bg-kpi-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-width: 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    .bento-hero,
+    .bento-card-hero,
+    [data-theme="light"] .bento-hero,
+    [data-theme="light"] .bento-card-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(115% 95% at 22% 10%, rgba(255, 132, 82, 0.55) 0%, transparent 55%),
+        radial-gradient(85% 90% at 95% 95%, #23120D 0%, transparent 62%),
+        linear-gradient(148deg, #FF5B1B 0%, #EB430D 52%, #7D2612 88%, #28130E 100%);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      padding: 0;
+      gap: 0;
+    }
+
+    [data-theme="light"] .bento-hero,
+    [data-theme="light"] .bento-card-hero {
+      border-color: rgba(235, 67, 13, 0.28);
+      box-shadow: 0 12px 28px -8px rgba(125, 38, 18, 0.34);
+    }
+
+    .hero-card-body {
+      padding: 20px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .bento-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bento-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .bento-hero .bento-label,
+    .bento-card-hero .bento-label {
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 1px 2px rgba(20, 8, 4, 0.28);
+    }
+
+    .bento-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--icon-tile-bg);
+      border: 1px solid var(--icon-tile-border);
+      color: var(--icon-tile-ink);
+      box-shadow: var(--icon-tile-shadow);
+      flex-shrink: 0;
+    }
+
+    .bento-hero .bento-icon-box,
+    .bento-card-hero .bento-icon-box,
+    [data-theme="light"] .bento-hero .bento-icon-box,
+    [data-theme="light"] .bento-card-hero .bento-icon-box {
+      background: #FFFFFF;
+      border-color: #FFFFFF;
+      color: #111113;
+      box-shadow: 0 4px 12px rgba(18, 8, 5, 0.28);
+    }
+
+    .bento-value {
+      margin: 6px 0 0;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .bento-hero .bento-value,
+    .bento-card-hero .bento-value {
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(20, 8, 4, 0.28);
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(16, 10, 8, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: #FFFFFF;
+      width: fit-content;
+      max-width: 100%;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .hero-footer-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: auto;
+      padding: 13px 20px;
+      background: linear-gradient(180deg, rgba(16, 10, 8, 0.34) 0%, rgba(10, 6, 5, 0.56) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .hero-footer-link:hover {
+      background: linear-gradient(180deg, rgba(16, 10, 8, 0.48) 0%, rgba(10, 6, 5, 0.72) 100%);
+    }
+
+    .subcard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .subcard {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-hairline);
+      border-radius: 11px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .subcard-k {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .subcard-v {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section Cards (Accounts Directory & Activity Log) */
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      min-width: 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .count-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .panel-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .active-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(255, 85, 26, 0.35);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 100%;
+    }
+
+    #active-user-chip-label {
+      min-width: 0;
+      flex: 0 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 240px;
+    }
+
+    .chip-clear {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 85, 26, 0.2);
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .chip-clear:hover {
+      background: rgba(255, 85, 26, 0.35);
+    }
+
+    /* Toolbars */
+    .demo-toolbar {
+      display: grid;
+      grid-template-columns: minmax(150px, 210px) minmax(220px, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .demo-toolbar > *,
+    .filter-toolbar > * {
+      min-width: 0;
+    }
+
+    .filter-toolbar {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.5fr) minmax(150px, 0.8fr) minmax(180px, 1fr) auto;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .search-input {
+      padding-left: 36px;
+    }
+
+    .select-control {
+      width: 100%;
+      min-width: 0;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      text-overflow: ellipsis;
+    }
+
+    .select-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+      width: 100%;
+      padding: 6px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      background: var(--bg-card-flat);
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    thead th {
+      padding: 10px 14px;
+      background: var(--bg-table-head);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-bottom: none;
+      white-space: nowrap;
+    }
+
+    thead th:first-child {
+      border-top-left-radius: 9px;
+      border-bottom-left-radius: 9px;
+    }
+
+    thead th:last-child {
+      border-top-right-radius: 9px;
+      border-bottom-right-radius: 9px;
+    }
+
+    tbody tr {
+      transition: background-color 0.12s ease;
+    }
+
+    tbody td {
+      padding: 12px 14px;
+      color: var(--text-primary);
+      vertical-align: middle;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.clickable-row {
+      cursor: pointer;
+    }
+
+    tbody tr.clickable-row:hover td {
+      background: var(--bg-row-hover);
+    }
+
+    tbody tr.selected-row td {
+      background: var(--bg-row-selected);
+    }
+
+    tbody tr.selected-row:hover td {
+      background: var(--bg-row-selected);
+    }
+
+    .cell-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .cell-primary {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .cell-secondary {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .cell-detail {
+      max-width: 340px;
+      min-width: 180px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subcard);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .badge-synthetic {
+      background: var(--info-bg);
+      border-color: rgba(59, 130, 246, 0.28);
+      color: var(--info-text);
+    }
+
+    .badge-registered {
+      background: var(--success-bg);
+      border-color: rgba(16, 185, 129, 0.28);
+      color: var(--success-text);
+    }
+
+    .badge-role {
+      text-transform: capitalize;
+    }
+
+    .status-pending {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
+    }
+    .status-pending .cat-dot { background: #F59E0B; }
+
+    .status-approved {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+    .status-approved .cat-dot { background: #10B981; }
+
+    .status-rejected {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+    .status-rejected .cat-dot { background: #EF4444; }
+
+    .demo-status-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .demo-grant-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .grant-token-badge {
+      display: inline-block;
+      max-width: 150px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: all;
+    }
+
+    .btn-mini-copy {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subcard);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-mini-copy:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .demo-note-line {
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .cell-meta-sub {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .demo-actions-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-approve,
+    .btn-reject {
+      min-width: 90px;
+    }
+
+    .btn-approve {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .btn-approve:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--success-border);
+    }
+
+    .btn-reject {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .btn-reject:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--danger-border);
+    }
+
+    #demo-requests-section thead th,
+    #demo-requests-section tbody td {
+      padding: 10px 10px;
+    }
+
+    #demo-requests-section .cell-primary,
+    #demo-requests-section .cell-secondary {
+      white-space: normal;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      max-width: 220px;
+    }
+
+    #demo-requests-section .cell-detail {
+      min-width: 120px;
+      max-width: 220px;
+    }
+
+    #demo-requests-section tbody td:last-child:not([colspan]) {
+      white-space: nowrap;
+    }
+
+    .cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .cat-admin .cat-dot { background: #EC4899; }
+    .cat-auth .cat-dot { background: #3B82F6; }
+    .cat-payment .cat-dot { background: #FF551A; }
+    .cat-refund .cat-dot { background: #F59E0B; }
+    .cat-payout .cat-dot { background: #10B981; }
+    .cat-settings .cat-dot { background: #8B5CF6; }
+    .cat-navigation .cat-dot { background: #64748B; }
+    .cat-dispute .cat-dot { background: #EF4444; }
+    .cat-vault .cat-dot { background: #06B6D4; }
+    .cat-general .cat-dot { background: #94A3B8; }
+
+    /* Infrastructure & Security Telemetry Strip */
+    .infra-telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      background: var(--bg-card-flat);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .infra-telemetry-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .infra-telemetry-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .infra-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .infra-telemetry-strip .pill-badge {
+      white-space: normal;
+      max-width: 100%;
+      min-width: 0;
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .status-vault {
+      background: var(--info-bg);
+      border-color: rgba(59, 130, 246, 0.32);
+      color: var(--info-text);
+    }
+    .status-vault .cat-dot { background: #3B82F6; }
+
+    .vault-summary-line {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    /* Confirmation Toast */
+    .console-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 400;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 440px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-card-flat);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.45;
+      box-shadow: var(--shadow-auth);
+    }
+
+    .console-toast.toast-success {
+      border-color: var(--success-border);
+    }
+
+    .console-toast.toast-error {
+      border-color: var(--danger-border);
+    }
+
+    .toast-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: inline-flex;
+    }
+
+    .toast-success .toast-icon {
+      color: var(--success-text);
+    }
+
+    .toast-error .toast-icon {
+      color: var(--danger-text);
+    }
+
+    .toast-body {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .toast-close {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .toast-close:hover {
+      background: var(--bg-pill);
+      color: var(--text-primary);
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .empty-state-desc {
+      font-size: 12px;
+      margin: 0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1200px) {
+      .bento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .console-shell {
+        padding: 10px;
+      }
+      .console-canvas {
+        padding: 14px;
+        border-radius: 16px;
+      }
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+      .demo-toolbar,
+      .filter-toolbar {
+        grid-template-columns: 1fr;
+      }
+      .panel-card {
+        padding: 14px;
+      }
+      .infra-telemetry-strip {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .bento-card {
+        padding: 16px;
+      }
+      .bento-hero,
+      .bento-card-hero,
+      [data-theme="light"] .bento-hero,
+      [data-theme="light"] .bento-card-hero {
+        padding: 0;
+      }
+      .hero-card-body {
+        padding: 16px 16px 14px;
+      }
+      .hero-footer-link {
+        padding: 12px 16px;
+      }
+      .bento-value {
+        font-size: 28px;
+      }
+      .auth-card {
+        padding: 22px 18px;
+      }
+      .console-toast {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .auth-shell {
+        padding: 12px;
+      }
+      .console-shell {
+        padding: 8px;
+      }
+      .console-canvas {
+        padding: 12px;
+        border-radius: 14px;
+      }
+      .header-title {
+        font-size: 16px;
+      }
+      .subcard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Initial Auth Check State -->
+  <div id="boot-view" class="boot-shell">
+    <div class="boot-card">
+      <svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </svg>
+      <span>Verifying operator session...</span>
+    </div>
+  </div>
+
+  <!-- Admin Authentication Gate (rendered exclusively on 401) -->
+  <div id="auth-view" class="auth-shell" hidden>
+    <div class="auth-topbar">
+      <div class="header-identity">
+        <div class="brand-mark brand-mark-sm" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </div>
+        <span class="scope-pill">Restricted Operator Surface</span>
+      </div>
+      <button type="button" class="btn btn-sm" data-theme-toggle aria-label="Toggle color theme">
+        <span data-theme-icon></span>
+        <span data-theme-label>Theme</span>
+      </button>
+    </div>
+
+    <div class="auth-center">
+      <div class="auth-card" role="region" aria-labelledby="auth-heading">
+        <div class="auth-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="auth-heading" class="auth-title">Admin Authentication Gate</h1>
+            <p class="auth-subtitle">Enter your operator passkey to inspect platform accounts and live activity telemetry.</p>
+          </div>
+        </div>
+
+        <div id="auth-error" class="error-banner" role="alert" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span id="auth-error-text">Authentication failed.</span>
+        </div>
+
+        <form id="auth-form" autocomplete="off">
+          <div class="field-group">
+            <label for="auth-username" class="field-label">
+              <span>Operator Username</span>
+              <span class="field-optional">Optional</span>
+            </label>
+            <input
+              id="auth-username"
+              name="username"
+              type="text"
+              class="input-control"
+              placeholder="e.g. sre-oncall"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="auth-passkey" class="field-label">
+              <span>Operator Passkey</span>
+            </label>
+            <div class="input-wrap">
+              <input
+                id="auth-passkey"
+                name="passkey"
+                type="password"
+                class="input-control input-with-toggle"
+                placeholder="Enter passkey"
+                required
+                autocomplete="off"
+              />
+              <button
+                type="button"
+                id="toggle-passkey-vis"
+                class="visibility-btn"
+                aria-label="Show passkey"
+                title="Show passkey"
+              >
+                <svg id="eye-icon-show" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg id="eye-icon-hide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                  <line x1="1" y1="1" x2="23" y2="23" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="btn btn-primary auth-submit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            <span id="auth-submit-label">Unlock Console</span>
+          </button>
+        </form>
+
+        <div class="auth-footnote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span>Session cookies are scoped strictly to this runtime console.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated Admin Activity & Account Console -->
+  <div id="console-view" class="console-shell" hidden>
+    <div class="console-canvas">
+      <header class="console-header">
+        <div class="header-identity">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+          </div>
+          <div class="header-titles">
+            <div class="header-title-row">
+              <h1 class="header-title">Platform Operations Console</h1>
+              <span class="scope-pill">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span>Telemetry Active</span>
+              </span>
+            </div>
+            <p class="header-sub" id="last-sync-text">Live account directory and tracked user audit stream</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="header-refresh-btn" class="btn btn-sm">
+            <svg id="header-refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>Sync</span>
+          </button>
+
+          <button type="button" class="btn btn-sm" data-theme-toggle aria-label="Toggle color theme">
+            <span data-theme-icon></span>
+            <span data-theme-label>Theme</span>
+          </button>
+
+          <button type="button" id="sign-out-btn" class="btn btn-primary btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="console-error" class="error-banner" role="alert" hidden>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <span id="console-error-text">Unable to load overview telemetry.</span>
+      </div>
+
+      <!-- Infrastructure & Security Telemetry Strip -->
+      <section id="infra-telemetry-section" class="infra-telemetry-strip" aria-label="Infrastructure and Security Telemetry">
+        <div class="infra-telemetry-meta">
+          <span class="infra-telemetry-title">Infrastructure &amp; Security Telemetry</span>
+          <span id="infra-storage-pill" class="pill-badge">Storage: Checking...</span>
+        </div>
+        <div id="infra-telemetry-pills" class="infra-pills-row">
+          <span id="infra-pill-postgres" class="pill-badge status-pending">
+            <span class="cat-dot" aria-hidden="true"></span>
+            <span id="infra-pill-postgres-text">PostgreSQL: Checking...</span>
+          </span>
+          <span id="infra-pill-redis" class="pill-badge status-pending">
+            <span class="cat-dot" aria-hidden="true"></span>
+            <span id="infra-pill-redis-text">Redis: Checking...</span>
+          </span>
+          <span id="infra-pill-kafka" class="pill-badge status-pending">
+            <span class="cat-dot" aria-hidden="true"></span>
+            <span id="infra-pill-kafka-text">Kafka / Redpanda: Checking...</span>
+          </span>
+          <span id="infra-pill-vault" class="pill-badge status-vault">
+            <span class="cat-dot" aria-hidden="true"></span>
+            <span id="infra-pill-vault-text">AES-256-GCM Owner Vault</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Row 1: 4-Column Metric Bento Strip -->
+      <section class="bento-grid" aria-label="Platform Overview Metrics">
+        <!-- Card 1: Brushed Ember Hero -->
+        <article class="bento-card bento-card-hero bento-hero">
+          <div class="hero-card-body">
+            <div class="bento-top">
+              <div>
+                <div class="bento-label">Total Tracked User Activities</div>
+                <div id="metric-total-activities" class="bento-value tabular">0</div>
+              </div>
+              <div class="bento-icon-box" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+              </div>
+            </div>
+
+            <div id="metric-activity-pill" class="hero-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span id="metric-activity-breakdown">Audit telemetry synchronized</span>
+            </div>
+          </div>
+
+          <a href="#activity-log-section" class="hero-footer-link">
+            <span>Inspect activity stream</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </a>
+        </article>
+
+        <!-- Card 2: Total Platform Accounts -->
+        <article class="bento-card">
+          <div class="bento-top">
+            <div>
+              <div class="bento-label">Total Platform Accounts</div>
+              <div id="metric-total-users" class="bento-value tabular">0</div>
+            </div>
+            <div class="bento-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="subcard-grid">
+            <div class="subcard">
+              <div class="subcard-k">Registered</div>
+              <div id="metric-registered-users" class="subcard-v tabular">0</div>
+            </div>
+            <div class="subcard">
+              <div class="subcard-k">Synthetic</div>
+              <div id="metric-synthetic-users" class="subcard-v tabular">0</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Tracked Payments & Volume -->
+        <article class="bento-card">
+          <div class="bento-top">
+            <div>
+              <div class="bento-label">Tracked Payments &amp; Volume</div>
+              <div id="metric-total-payments" class="bento-value tabular">0</div>
+            </div>
+            <div class="bento-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="subcard-grid">
+            <div class="subcard" style="grid-column: 1 / -1;">
+              <div class="subcard-k">Settled Volume (INR)</div>
+              <div id="metric-total-volume" class="subcard-v tabular">₹0.00</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Pending Demo Requests -->
+        <article class="bento-card">
+          <div class="bento-top">
+            <div>
+              <div class="bento-label">Pending Demo Requests</div>
+              <div id="metric-pending-demo-requests" class="bento-value tabular">0</div>
+            </div>
+            <div class="bento-icon-box" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="subcard-grid">
+            <div class="subcard">
+              <div class="subcard-k">Approved</div>
+              <div id="metric-approved-demo-requests" class="subcard-v tabular">0</div>
+            </div>
+            <div class="subcard">
+              <div class="subcard-k">Total Requests</div>
+              <div id="metric-total-demo-requests" class="subcard-v tabular">0</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Row 2: Sandbox Demo Access Requests Management Panel -->
+      <section id="demo-requests-section" class="panel-card" aria-labelledby="demo-requests-heading">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 id="demo-requests-heading" class="panel-title">Sandbox Demo Access Requests</h2>
+            <span id="demo-requests-count-badge" class="count-badge tabular">0 requests</span>
+            <span id="demo-requests-pending-pill" class="pill-badge status-pending tabular" hidden>
+              <span class="cat-dot" aria-hidden="true"></span>
+              <span id="demo-requests-pending-pill-text">0 pending</span>
+            </span>
+          </div>
+          <span class="panel-hint">Approve to issue a sandbox grant token or Reject to revoke access</span>
+        </div>
+
+        <div class="demo-toolbar">
+          <select id="demo-status-filter" class="select-control" aria-label="Filter demo access requests by status">
+            <option value="all">All Statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+
+          <input
+            id="demo-review-note"
+            type="text"
+            class="input-control"
+            maxlength="500"
+            placeholder="Optional review note applied when clicking Approve or Reject..."
+            aria-label="Optional review note for demo request decision"
+          />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Requester</th>
+                <th>Walkthrough Role</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Requested At</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="demo-requests-tbody">
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <p class="empty-state-title">Loading sandbox demo requests...</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Row 3: Accounts Directory Table -->
+      <section class="panel-card" aria-labelledby="accounts-heading">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 id="accounts-heading" class="panel-title">Accounts Directory</h2>
+            <span id="accounts-count-badge" class="count-badge tabular">0 accounts</span>
+          </div>
+          <span class="panel-hint">Click any account row to filter the Activity Log</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Role</th>
+                <th>Origin</th>
+                <th>Bank</th>
+                <th>Currency</th>
+                <th>Wallet Balance</th>
+                <th>Activities</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="accounts-tbody">
+              <tr>
+                <td colspan="8">
+                  <div class="empty-state">
+                    <p class="empty-state-title">Loading accounts...</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Row 3: Tracked User Activity Log Table -->
+      <section id="activity-log-section" class="panel-card" aria-labelledby="activity-heading">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2 id="activity-heading" class="panel-title">Tracked User Activity Log</h2>
+            <span id="activity-count-badge" class="count-badge tabular">0 events</span>
+            <span id="active-user-chip" class="active-filter-chip" hidden>
+              <span id="active-user-chip-label">User filtered</span>
+              <button type="button" id="clear-user-chip-btn" class="chip-clear" aria-label="Clear user filter" title="Clear user filter">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </span>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <input
+              id="filter-search"
+              type="search"
+              class="input-control search-input"
+              placeholder="Search user, action, resource, detail, IP..."
+              aria-label="Search tracked user activities"
+            />
+          </div>
+
+          <select id="filter-category" class="select-control" aria-label="Filter by activity category">
+            <option value="all">All Categories</option>
+            <option value="admin">admin</option>
+            <option value="auth">auth</option>
+            <option value="payment">payment</option>
+            <option value="refund">refund</option>
+            <option value="payout">payout</option>
+            <option value="settings">settings</option>
+            <option value="navigation">navigation</option>
+            <option value="dispute">dispute</option>
+            <option value="vault">vault</option>
+            <option value="general">general</option>
+          </select>
+
+          <select id="filter-user" class="select-control" aria-label="Filter by account">
+            <option value="">All Accounts</option>
+          </select>
+
+          <button type="button" id="activity-refresh-btn" class="btn">
+            <svg id="activity-refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10" />
+              <polyline points="1 20 1 14 7 14" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Acting User</th>
+                <th>Category</th>
+                <th>Action</th>
+                <th>Resource</th>
+                <th>Detail</th>
+                <th>IP Address</th>
+              </tr>
+            </thead>
+            <tbody id="activity-tbody">
+              <tr>
+                <td colspan="7">
+                  <div class="empty-state">
+                    <p class="empty-state-title">Loading activity stream...</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div id="console-toast" class="console-toast" role="status" aria-live="polite" hidden>
+      <span id="console-toast-icon" class="toast-icon" aria-hidden="true"></span>
+      <span id="console-toast-text" class="toast-body"></span>
+      <button type="button" id="console-toast-close" class="toast-close" aria-label="Dismiss notification" title="Dismiss">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ADMIN_BASE = window.location.pathname.replace(/\/+$/, "");
+      const THEME_STORAGE_KEY = "dppe_admin_theme";
+      const ALLOWED_CATEGORIES = new Set([
+        "admin",
+        "auth",
+        "payment",
+        "refund",
+        "payout",
+        "settings",
+        "navigation",
+        "dispute",
+        "vault",
+        "general"
+      ]);
+
+      const state = {
+        authenticated: false,
+        loading: false,
+        usersDirectory: [],
+        activities: [],
+        demoRequests: [],
+        demoStatusFilter: "all",
+        reviewingDemoRequests: new Map(),
+        stats: {},
+        filters: {
+          search: "",
+          category: "all",
+          user_id: ""
+        }
+      };
+
+      let searchDebounceTimer = null;
+      let toastTimer = null;
+      let activeRequestCounter = 0;
+
+      // DOM elements
+      const bootView = document.getElementById("boot-view");
+      const authView = document.getElementById("auth-view");
+      const consoleView = document.getElementById("console-view");
+
+      const authForm = document.getElementById("auth-form");
+      const authUsername = document.getElementById("auth-username");
+      const authPasskey = document.getElementById("auth-passkey");
+      const authError = document.getElementById("auth-error");
+      const authErrorText = document.getElementById("auth-error-text");
+      const authSubmitBtn = document.getElementById("auth-submit-btn");
+      const authSubmitLabel = document.getElementById("auth-submit-label");
+      const togglePasskeyVisBtn = document.getElementById("toggle-passkey-vis");
+      const eyeIconShow = document.getElementById("eye-icon-show");
+      const eyeIconHide = document.getElementById("eye-icon-hide");
+
+      const consoleError = document.getElementById("console-error");
+      const consoleErrorText = document.getElementById("console-error-text");
+      const lastSyncText = document.getElementById("last-sync-text");
+
+      const consoleToast = document.getElementById("console-toast");
+      const consoleToastIcon = document.getElementById("console-toast-icon");
+      const consoleToastText = document.getElementById("console-toast-text");
+      const consoleToastClose = document.getElementById("console-toast-close");
+
+      const metricTotalActivities = document.getElementById("metric-total-activities");
+      const metricActivityBreakdown = document.getElementById("metric-activity-breakdown");
+      const metricTotalUsers = document.getElementById("metric-total-users");
+      const metricRegisteredUsers = document.getElementById("metric-registered-users");
+      const metricSyntheticUsers = document.getElementById("metric-synthetic-users");
+      const metricTotalPayments = document.getElementById("metric-total-payments");
+      const metricTotalVolume = document.getElementById("metric-total-volume");
+      const metricPendingDemoRequests = document.getElementById("metric-pending-demo-requests");
+      const metricApprovedDemoRequests = document.getElementById("metric-approved-demo-requests");
+      const metricTotalDemoRequests = document.getElementById("metric-total-demo-requests");
+
+      const infraStoragePill = document.getElementById("infra-storage-pill");
+      const infraPillPostgres = document.getElementById("infra-pill-postgres");
+      const infraPillPostgresText = document.getElementById("infra-pill-postgres-text");
+      const infraPillRedis = document.getElementById("infra-pill-redis");
+      const infraPillRedisText = document.getElementById("infra-pill-redis-text");
+      const infraPillKafka = document.getElementById("infra-pill-kafka");
+      const infraPillKafkaText = document.getElementById("infra-pill-kafka-text");
+      const infraPillVaultText = document.getElementById("infra-pill-vault-text");
+
+      const demoRequestsCountBadge = document.getElementById("demo-requests-count-badge");
+      const demoRequestsPendingPill = document.getElementById("demo-requests-pending-pill");
+      const demoRequestsPendingPillText = document.getElementById("demo-requests-pending-pill-text");
+      const demoStatusFilterSelect = document.getElementById("demo-status-filter");
+      const demoReviewNoteInput = document.getElementById("demo-review-note");
+      const demoRequestsTbody = document.getElementById("demo-requests-tbody");
+
+      const accountsCountBadge = document.getElementById("accounts-count-badge");
+      const accountsTbody = document.getElementById("accounts-tbody");
+
+      const activityCountBadge = document.getElementById("activity-count-badge");
+      const activityTbody = document.getElementById("activity-tbody");
+      const activeUserChip = document.getElementById("active-user-chip");
+      const activeUserChipLabel = document.getElementById("active-user-chip-label");
+      const clearUserChipBtn = document.getElementById("clear-user-chip-btn");
+
+      const filterSearchInput = document.getElementById("filter-search");
+      const filterCategorySelect = document.getElementById("filter-category");
+      const filterUserSelect = document.getElementById("filter-user");
+      const activityRefreshBtn = document.getElementById("activity-refresh-btn");
+      const activityRefreshIcon = document.getElementById("activity-refresh-icon");
+      const headerRefreshBtn = document.getElementById("header-refresh-btn");
+      const headerRefreshIcon = document.getElementById("header-refresh-icon");
+      const signOutBtn = document.getElementById("sign-out-btn");
+
+      // Theme utilities
+      function getTheme() {
+        return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      }
+
+      function renderThemeButtons() {
+        const current = getTheme();
+        const nextLabel = current === "dark" ? "Light Mode" : "Dark Mode";
+        const sunSvg =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<circle cx="12" cy="12" r="5" />' +
+          '<line x1="12" y1="1" x2="12" y2="3" />' +
+          '<line x1="12" y1="21" x2="12" y2="23" />' +
+          '<line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />' +
+          '<line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />' +
+          '<line x1="1" y1="12" x2="3" y2="12" />' +
+          '<line x1="21" y1="12" x2="23" y2="12" />' +
+          '<line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />' +
+          '<line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />' +
+          "</svg>";
+        const moonSvg =
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />' +
+          "</svg>";
+
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+          const iconEl = btn.querySelector("[data-theme-icon]");
+          const labelEl = btn.querySelector("[data-theme-label]");
+          if (iconEl) {
+            iconEl.innerHTML = current === "dark" ? sunSvg : moonSvg;
+          }
+          if (labelEl) {
+            labelEl.textContent = nextLabel;
+          }
+          btn.setAttribute("aria-label", "Switch to " + nextLabel);
+        });
+      }
+
+      function toggleTheme() {
+        const next = getTheme() === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, next);
+        } catch (err) {
+          // Ignore storage quota / privacy mode errors
+        }
+        renderThemeButtons();
+      }
+
+      document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+        btn.addEventListener("click", toggleTheme);
+      });
+      renderThemeButtons();
+
+      // Formatting & escaping helpers
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return "";
+        return String(value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function extractErrorMessage(errBody, fallback) {
+        if (!errBody || typeof errBody !== "object") return fallback;
+        if (typeof errBody.detail === "string" && errBody.detail.trim()) {
+          return errBody.detail;
+        }
+        if (Array.isArray(errBody.detail) && errBody.detail.length > 0) {
+          const msgs = errBody.detail
+            .map(function (item) {
+              if (typeof item === "string") return item;
+              if (item && typeof item.msg === "string") return item.msg;
+              return "";
+            })
+            .filter(Boolean);
+          if (msgs.length > 0) return msgs.join("; ");
+        }
+        if (typeof errBody.message === "string" && errBody.message.trim()) {
+          return errBody.message;
+        }
+        return fallback;
+      }
+
+      function formatInteger(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return "0";
+        return new Intl.NumberFormat("en-IN").format(Math.trunc(num));
+      }
+
+      function formatInr(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return "₹0.00";
+        return new Intl.NumberFormat("en-IN", {
+          style: "currency",
+          currency: "INR",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(num);
+      }
+
+      function formatTimestamp(isoStr) {
+        if (!isoStr) return "—";
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return String(isoStr);
+        return d.toLocaleString("en-IN", {
+          year: "numeric",
+          month: "short",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+      }
+
+      function formatShortDate(isoStr) {
+        if (!isoStr) return "—";
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return String(isoStr);
+        return d.toLocaleDateString("en-IN", {
+          year: "numeric",
+          month: "short",
+          day: "2-digit"
+        });
+      }
+
+      function setView(mode) {
+        bootView.hidden = mode !== "boot";
+        authView.hidden = mode !== "auth";
+        consoleView.hidden = mode !== "console";
+      }
+
+      function showAuthError(message) {
+        authErrorText.textContent = message || "Invalid credentials.";
+        authError.hidden = false;
+      }
+
+      function clearAuthError() {
+        authError.hidden = true;
+        authErrorText.textContent = "";
+      }
+
+      function showConsoleError(message) {
+        consoleErrorText.textContent = message || "Failed to retrieve telemetry.";
+        consoleError.hidden = false;
+      }
+
+      function clearConsoleError() {
+        consoleError.hidden = true;
+        consoleErrorText.textContent = "";
+      }
+
+      function hideToast() {
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        consoleToast.hidden = true;
+        consoleToastText.textContent = "";
+      }
+
+      function showToast(message, variant) {
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        const isError = variant === "error";
+        consoleToast.classList.remove("toast-success", "toast-error");
+        consoleToast.classList.add(isError ? "toast-error" : "toast-success");
+        consoleToastIcon.innerHTML = isError
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+        consoleToastText.textContent = String(message || "");
+        consoleToast.hidden = false;
+        toastTimer = setTimeout(hideToast, 6500);
+      }
+
+      function setRefreshing(active) {
+        state.loading = active;
+        activityRefreshBtn.disabled = active;
+        headerRefreshBtn.disabled = active;
+        if (active) {
+          activityRefreshIcon.classList.add("spin");
+          headerRefreshIcon.classList.add("spin");
+        } else {
+          activityRefreshIcon.classList.remove("spin");
+          headerRefreshIcon.classList.remove("spin");
+        }
+      }
+
+      function buildOverviewUrl() {
+        const params = new URLSearchParams();
+        if (state.filters.user_id) {
+          params.set("user_id", state.filters.user_id);
+        }
+        if (state.filters.category && state.filters.category !== "all") {
+          params.set("category", state.filters.category);
+        }
+        if (state.filters.search && state.filters.search.trim()) {
+          params.set("search", state.filters.search.trim());
+        }
+        const qs = params.toString();
+        return ADMIN_BASE + "/api/overview" + (qs ? "?" + qs : "");
+      }
+
+      function parseUserId(user) {
+        return String(user.id ?? user.user_id ?? "");
+      }
+
+      function getFilteredActivities() {
+        const uid = state.filters.user_id;
+        const cat = state.filters.category;
+        const q = state.filters.search.trim().toLowerCase();
+
+        return state.activities.filter(function (item) {
+          if (uid) {
+            const itemUid = String(item.user_id ?? "");
+            if (itemUid !== uid) return false;
+          }
+          if (cat && cat !== "all") {
+            if (String(item.category || "").toLowerCase() !== cat.toLowerCase()) {
+              return false;
+            }
+          }
+          if (q) {
+            const haystack = [
+              item.user_name,
+              item.user_email,
+              item.user_role,
+              item.category,
+              item.action,
+              item.resource_type,
+              item.resource_id,
+              item.detail,
+              item.ip_address,
+              item.metadata && item.metadata.email,
+              item.metadata && item.metadata.admin_user
+            ]
+              .filter(Boolean)
+              .join(" ")
+              .toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderMetrics() {
+        const stats = state.stats || {};
+        const users = state.usersDirectory || [];
+        const activities = state.activities || [];
+
+        const totalActivities = stats.total_activities ?? activities.length;
+        metricTotalActivities.textContent = formatInteger(totalActivities);
+
+        const breakdown = stats.category_breakdown || stats.activity_breakdown || stats.by_category || null;
+        if (breakdown && typeof breakdown === "object" && !Array.isArray(breakdown)) {
+          const entries = Object.entries(breakdown)
+            .filter(function (pair) { return Number(pair[1]) > 0; })
+            .sort(function (a, b) { return Number(b[1]) - Number(a[1]); });
+          if (entries.length > 0) {
+            const topParts = entries.slice(0, 3).map(function (pair) {
+              return pair[0] + ": " + formatInteger(pair[1]);
+            });
+            metricActivityBreakdown.textContent = topParts.join(" · ");
+          } else {
+            metricActivityBreakdown.textContent = "0 active categories";
+          }
+        } else {
+          const catCounts = {};
+          activities.forEach(function (a) {
+            const c = String(a.category || "other");
+            catCounts[c] = (catCounts[c] || 0) + 1;
+          });
+          const entries = Object.entries(catCounts).sort(function (a, b) { return b[1] - a[1]; });
+          if (entries.length > 0) {
+            const topParts = entries.slice(0, 3).map(function (pair) {
+              return pair[0] + ": " + formatInteger(pair[1]);
+            });
+            metricActivityBreakdown.textContent = topParts.join(" · ");
+          } else {
+            metricActivityBreakdown.textContent = "Awaiting user telemetry";
+          }
+        }
+
+        const syntheticCount = stats.synthetic_users ?? users.filter(function (u) { return Boolean(u.is_synthetic); }).length;
+        const registeredCount = stats.registered_users ?? users.filter(function (u) { return !u.is_synthetic; }).length;
+        const totalUsers = stats.total_users ?? users.length;
+
+        metricTotalUsers.textContent = formatInteger(totalUsers);
+        metricRegisteredUsers.textContent = formatInteger(registeredCount);
+        metricSyntheticUsers.textContent = formatInteger(syntheticCount);
+
+        const totalPayments = stats.total_payments ?? 0;
+        const totalVolume =
+          stats.total_volume_inr ??
+          stats.total_payment_volume_inr ??
+          stats.volume_inr ??
+          stats.total_volume ??
+          0;
+
+        metricTotalPayments.textContent = formatInteger(totalPayments);
+        metricTotalVolume.textContent = formatInr(totalVolume);
+
+        const demoRequests = state.demoRequests || [];
+        const pendingDemoRequests =
+          stats.pending_demo_requests ??
+          demoRequests.filter(function (r) {
+            return String(r.status || "").toUpperCase() === "PENDING";
+          }).length ??
+          0;
+        const approvedDemoRequests = demoRequests.filter(function (r) {
+          return String(r.status || "").toUpperCase() === "APPROVED";
+        }).length;
+
+        metricPendingDemoRequests.textContent = formatInteger(pendingDemoRequests);
+        metricApprovedDemoRequests.textContent = formatInteger(approvedDemoRequests);
+        metricTotalDemoRequests.textContent = formatInteger(demoRequests.length);
+
+        renderInfrastructureTelemetry(stats);
+      }
+
+      function renderInfrastructureTelemetry(stats) {
+        const infra = stats && typeof stats.infrastructure === "object" && stats.infrastructure ? stats.infrastructure : {};
+        const vault = stats && typeof stats.encryption_vault === "object" && stats.encryption_vault ? stats.encryption_vault : {};
+
+        const isOnline = function (val) {
+          if (val && typeof val === "object") return Boolean(val.online);
+          return Boolean(val);
+        };
+        const setInfraPill = function (pillEl, textEl, label, online, offlineText) {
+          if (!pillEl || !textEl) return;
+          pillEl.classList.remove("status-approved", "status-pending", "status-rejected");
+          pillEl.classList.add(online ? "status-approved" : "status-pending");
+          textEl.textContent = label + ": " + (online ? "Online" : offlineText);
+        };
+
+        setInfraPill(infraPillPostgres, infraPillPostgresText, "PostgreSQL", isOnline(infra.postgres), "Offline (Fallback)");
+        setInfraPill(infraPillRedis, infraPillRedisText, "Redis", isOnline(infra.redis), "Fallback");
+        setInfraPill(infraPillKafka, infraPillKafkaText, "Kafka / Redpanda", isOnline(infra.kafka), "Offline");
+
+        if (infraStoragePill) {
+          const mode = String(infra.storage_mode || (isOnline(infra.postgres) ? "postgresql" : "sqlite_fallback"));
+          infraStoragePill.textContent = "Storage: " + (mode === "postgresql" ? "PostgreSQL" : "SQLite Fallback");
+        }
+        if (infraPillVaultText) {
+          const algo = String(vault.algorithm || "AES-256-GCM");
+          const kdf = String(vault.key_derivation || "HKDF-SHA256-per-owner");
+          infraPillVaultText.textContent = algo + " Owner Vault · " + kdf;
+        }
+      }
+
+      function formatMaskedPhoneDisplay(record) {
+        const raw = String((record && (record.masked_phone || record.phone)) || "").trim();
+        if (!raw) return "—";
+        const digits = raw.replace(/\D/g, "");
+        if (digits.length >= 4) {
+          return "••••" + digits.slice(-4);
+        }
+        return raw;
+      }
+
+      function formatVaultSummary(user) {
+        if (user && user.masked_account) {
+          const tail = String(user.masked_account).slice(-4);
+          return "Vault: Owner-Encrypted · ••••" + tail;
+        }
+        if (user && user.masked_vpa) {
+          return "Vault: Owner-Encrypted · " + String(user.masked_vpa);
+        }
+        if (user && user.masked_phone) {
+          const digits = String(user.masked_phone).replace(/\D/g, "");
+          if (digits.length >= 4) {
+            return "Vault: Owner-Encrypted · ••••" + digits.slice(-4);
+          }
+          return "Vault: Owner-Encrypted · " + String(user.masked_phone);
+        }
+        return "Vault: Owner-Encrypted";
+      }
+
+      function getFilteredDemoRequests() {
+        const rows = state.demoRequests || [];
+        const statusFilter = String(state.demoStatusFilter || "all").toUpperCase();
+        if (!statusFilter || statusFilter === "ALL") {
+          return rows;
+        }
+        return rows.filter(function (r) {
+          return String(r.status || "PENDING").toUpperCase() === statusFilter;
+        });
+      }
+
+      function renderDemoRequestsTable() {
+        const allRows = state.demoRequests || [];
+        const filteredRows = getFilteredDemoRequests();
+        const pendingCount = allRows.filter(function (r) {
+          return String(r.status || "").toUpperCase() === "PENDING";
+        }).length;
+
+        demoRequestsCountBadge.textContent =
+          formatInteger(filteredRows.length) +
+          (filteredRows.length === 1 ? " request" : " requests");
+
+        if (pendingCount > 0) {
+          demoRequestsPendingPillText.textContent = formatInteger(pendingCount) + " pending";
+          demoRequestsPendingPill.hidden = false;
+        } else {
+          demoRequestsPendingPill.hidden = true;
+        }
+
+        if (filteredRows.length === 0) {
+          const isFiltered = state.demoStatusFilter !== "all";
+          demoRequestsTbody.innerHTML =
+            '<tr><td colspan="6">' +
+            '<div class="empty-state">' +
+            '<p class="empty-state-title">' +
+            (isFiltered ? "No demo requests match this status" : "No sandbox demo access requests") +
+            "</p>" +
+            '<p class="empty-state-desc">' +
+            (isFiltered
+              ? "Try switching the status filter back to All Statuses."
+              : "Requests submitted from the sandbox access gate will appear here for approval.") +
+            "</p>" +
+            (isFiltered
+              ? '<button type="button" class="btn btn-sm" id="reset-demo-filter-btn">Show All</button>'
+              : "") +
+            "</div></td></tr>";
+
+          const resetDemoBtn = document.getElementById("reset-demo-filter-btn");
+          if (resetDemoBtn) {
+            resetDemoBtn.addEventListener("click", function () {
+              state.demoStatusFilter = "all";
+              demoStatusFilterSelect.value = "all";
+              renderDemoRequestsTable();
+            });
+          }
+          return;
+        }
+
+        const rowsHtml = filteredRows
+          .map(function (r) {
+            const reqId = String(r.id || "");
+            const statusVal = String(r.status || "PENDING").toUpperCase();
+            let statusClass = "status-pending";
+            if (statusVal === "APPROVED") {
+              statusClass = "status-approved";
+            } else if (statusVal === "REJECTED") {
+              statusClass = "status-rejected";
+            }
+
+            const busyAction = state.reviewingDemoRequests.get(reqId) || "";
+            const isBusy = Boolean(busyAction);
+            const grantToken = r.grant_token ? String(r.grant_token) : "";
+            const adminNote = r.admin_note ? String(r.admin_note) : "";
+            const reviewedAt = r.reviewed_at ? String(r.reviewed_at) : "";
+
+            const tokenHtml =
+              statusVal === "APPROVED"
+                ? grantToken
+                  ? '<div class="demo-grant-row">' +
+                    '<span class="grant-token-badge mono" title="' + escapeHtml(grantToken) + '">' +
+                    escapeHtml(grantToken) +
+                    "</span>" +
+                    '<button type="button" class="btn-mini-copy" data-copy-token="' +
+                    escapeHtml(grantToken) +
+                    '" aria-label="Copy grant token" title="Copy grant token">Copy</button>' +
+                    "</div>"
+                  : '<div class="cell-meta-sub">Grant token revoked</div>'
+                : "";
+
+            const noteHtml = adminNote
+              ? '<div class="demo-note-line">Note: ' + escapeHtml(adminNote) + "</div>"
+              : "";
+
+            const reviewedHtml = reviewedAt
+              ? '<div class="cell-meta-sub" title="' +
+                escapeHtml(reviewedAt) +
+                '">Reviewed ' +
+                escapeHtml(formatTimestamp(reviewedAt)) +
+                "</div>"
+              : "";
+
+            const approveDisabled = !reqId || isBusy || statusVal === "APPROVED" ? " disabled" : "";
+            const rejectDisabled = !reqId || isBusy || statusVal === "REJECTED" ? " disabled" : "";
+
+            return (
+              '<tr data-demo-request-id="' + escapeHtml(reqId) + '">' +
+              '<td><div class="cell-stack">' +
+              '<span class="cell-primary">' + escapeHtml(r.name || "Unknown Requester") + "</span>" +
+              '<span class="cell-secondary mono">' + escapeHtml(r.email || "—") + "</span>" +
+              '<span class="cell-secondary mono">' + escapeHtml(formatMaskedPhoneDisplay(r)) + "</span>" +
+              "</div></td>" +
+              '<td><span class="pill-badge badge-role">' + escapeHtml(r.requested_role || "walkthrough") + "</span></td>" +
+              '<td class="cell-detail" title="' + escapeHtml(r.reason || "") + '">' +
+              "<div>" + escapeHtml(r.reason || "—") + "</div>" +
+              noteHtml +
+              "</td>" +
+              '<td><div class="demo-status-cell">' +
+              '<span class="pill-badge ' + statusClass + '"><span class="cat-dot" aria-hidden="true"></span>' + escapeHtml(statusVal) + "</span>" +
+              tokenHtml +
+              "</div></td>" +
+              '<td class="cell-secondary mono" title="' + escapeHtml(r.created_at || "") + '">' +
+              "<div>" + escapeHtml(formatTimestamp(r.created_at)) + "</div>" +
+              reviewedHtml +
+              "</td>" +
+              '<td><div class="demo-actions-wrap">' +
+              '<button type="button" class="btn btn-sm btn-approve" data-demo-action="approve" data-request-id="' +
+              escapeHtml(reqId) +
+              '"' +
+              approveDisabled +
+              ">" +
+              (isBusy && busyAction === "approve" ? "Approving..." : "Approve") +
+              "</button>" +
+              '<button type="button" class="btn btn-sm btn-reject" data-demo-action="reject" data-request-id="' +
+              escapeHtml(reqId) +
+              '"' +
+              rejectDisabled +
+              ">" +
+              (isBusy && busyAction === "reject" ? "Rejecting..." : "Reject") +
+              "</button>" +
+              "</div></td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+
+        demoRequestsTbody.innerHTML = rowsHtml;
+      }
+
+      function renderUserSelectOptions() {
+        const prev = state.filters.user_id;
+        filterUserSelect.innerHTML = "";
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "All Accounts";
+        filterUserSelect.appendChild(defaultOpt);
+
+        state.usersDirectory.forEach(function (u) {
+          const uid = parseUserId(u);
+          if (!uid) return;
+          const opt = document.createElement("option");
+          opt.value = uid;
+          const labelName = u.name || "Unnamed";
+          const labelEmail = u.email ? " (" + u.email + ")" : "";
+          opt.textContent = labelName + labelEmail;
+          filterUserSelect.appendChild(opt);
+        });
+
+        filterUserSelect.value = prev;
+      }
+
+      function renderActiveUserChip() {
+        const uid = state.filters.user_id;
+        if (!uid) {
+          activeUserChip.hidden = true;
+          activeUserChipLabel.textContent = "";
+          return;
+        }
+        const found = state.usersDirectory.find(function (u) {
+          return parseUserId(u) === uid;
+        });
+        const label = found ? (found.name || found.email || uid) : uid;
+        activeUserChipLabel.textContent = "Account: " + label;
+        activeUserChip.hidden = false;
+      }
+
+      function renderAccountsTable() {
+        const users = state.usersDirectory || [];
+        accountsCountBadge.textContent = formatInteger(users.length) + (users.length === 1 ? " account" : " accounts");
+
+        if (users.length === 0) {
+          accountsTbody.innerHTML =
+            '<tr><td colspan="8">' +
+            '<div class="empty-state">' +
+            '<p class="empty-state-title">No platform accounts found</p>' +
+            '<p class="empty-state-desc">Registered and synthetic user accounts will appear here once created.</p>' +
+            "</div></td></tr>";
+          return;
+        }
+
+        const rowsHtml = users
+          .map(function (u) {
+            const uid = parseUserId(u);
+            const isSelected = Boolean(uid && state.filters.user_id === uid);
+            const isSynthetic = Boolean(u.is_synthetic);
+            const originBadgeClass = isSynthetic ? "pill-badge badge-synthetic" : "pill-badge badge-registered";
+            const originLabel = isSynthetic ? "Synthetic" : "Registered";
+
+            return (
+              '<tr class="clickable-row' + (isSelected ? " selected-row" : "") + '" data-user-id="' + escapeHtml(uid) + '" tabindex="0" role="button" aria-pressed="' + (isSelected ? "true" : "false") + '">' +
+              '<td><div class="cell-stack">' +
+              '<span class="cell-primary">' + escapeHtml(u.name || "Unnamed Account") + "</span>" +
+              '<span class="cell-secondary mono">' + escapeHtml(u.email || "—") + "</span>" +
+              "</div></td>" +
+              '<td><span class="pill-badge badge-role">' + escapeHtml(u.role || "user") + "</span></td>" +
+              '<td><span class="' + originBadgeClass + '">' + originLabel + "</span></td>" +
+              '<td><div class="cell-stack">' +
+              '<span class="cell-primary">' + escapeHtml(u.bank_name || "—") + "</span>" +
+              '<span class="cell-secondary mono vault-summary-line">' + escapeHtml(formatVaultSummary(u)) + "</span>" +
+              "</div></td>" +
+              '<td class="mono">' + escapeHtml(u.preferred_currency || "INR") + "</td>" +
+              '<td class="mono tabular">' + escapeHtml(formatInr(u.wallet_balance_inr ?? 0)) + "</td>" +
+              '<td class="mono tabular">' + escapeHtml(formatInteger(u.activity_count ?? 0)) + "</td>" +
+              '<td class="cell-secondary" title="' + escapeHtml(u.created_at || "") + '">' + escapeHtml(formatShortDate(u.created_at)) + "</td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+
+        accountsTbody.innerHTML = rowsHtml;
+      }
+
+      function renderActivityTable() {
+        const items = getFilteredActivities();
+        activityCountBadge.textContent = formatInteger(items.length) + (items.length === 1 ? " event" : " events");
+
+        if (items.length === 0) {
+          const hasFilters =
+            Boolean(state.filters.user_id) ||
+            state.filters.category !== "all" ||
+            Boolean(state.filters.search.trim());
+
+          activityTbody.innerHTML =
+            '<tr><td colspan="7">' +
+            '<div class="empty-state">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<circle cx="12" cy="12" r="10" />' +
+            '<line x1="8" y1="12" x2="16" y2="12" />' +
+            "</svg>" +
+            '<p class="empty-state-title">No matching activities</p>' +
+            '<p class="empty-state-desc">' +
+            (hasFilters
+              ? "Try adjusting your search query, category, or account filter."
+              : "User activities will appear here as events are recorded.") +
+            "</p>" +
+            (hasFilters
+              ? '<button type="button" class="btn btn-sm" id="reset-empty-filters-btn">Clear Filters</button>'
+              : "") +
+            "</div></td></tr>";
+
+          const resetBtn = document.getElementById("reset-empty-filters-btn");
+          if (resetBtn) {
+            resetBtn.addEventListener("click", resetAllFilters);
+          }
+          return;
+        }
+
+        const rowsHtml = items
+          .map(function (a) {
+            const rawCat = String(a.category || "navigation").toLowerCase();
+            const catClass = ALLOWED_CATEGORIES.has(rawCat) ? "cat-" + rawCat : "cat-navigation";
+            const ts = a.created_at || a.timestamp;
+            const resType = a.resource_type || "";
+            const resId = a.resource_id || "";
+            const resourceDisplay =
+              resType && resId ? resType + ":" + resId : resType || resId || "—";
+            const detailText = a.detail || a.description || "—";
+            const meta = a.metadata && typeof a.metadata === "object" ? a.metadata : null;
+            let actingName = "System";
+            let actingRole = "";
+            let actingEmail = "—";
+
+            if (a.user_name) {
+              actingName = String(a.user_name);
+              actingRole = a.user_role ? String(a.user_role) : "";
+              actingEmail = a.user_email ? String(a.user_email) : (meta && meta.email ? String(meta.email) : "—");
+            } else if (rawCat === "admin") {
+              actingName = meta && meta.admin_user ? String(meta.admin_user) : "Platform Admin";
+              actingRole = a.user_role ? String(a.user_role) : "admin";
+              actingEmail = meta && meta.email ? "Target: " + String(meta.email) : "Operator action";
+            } else if (String(a.action || "") === "DEMO_ACCESS_REQUESTED") {
+              actingName = "Sandbox Requester";
+              actingRole = meta && meta.requested_role ? String(meta.requested_role) : "";
+              actingEmail = a.user_email ? String(a.user_email) : (meta && meta.email ? String(meta.email) : "—");
+            } else {
+              actingRole = a.user_role ? String(a.user_role) : "";
+              actingEmail = a.user_email ? String(a.user_email) : (meta && meta.email ? String(meta.email) : "—");
+            }
+
+            return (
+              "<tr>" +
+              '<td class="cell-secondary mono" title="' + escapeHtml(ts || "") + '">' + escapeHtml(formatTimestamp(ts)) + "</td>" +
+              '<td><div class="cell-stack">' +
+              '<span class="cell-primary">' + escapeHtml(actingName) +
+              (actingRole ? ' <span class="pill-badge badge-role" style="margin-left:4px;">' + escapeHtml(actingRole) + "</span>" : "") +
+              "</span>" +
+              '<span class="cell-secondary mono">' + escapeHtml(actingEmail) + "</span>" +
+              "</div></td>" +
+              '<td><span class="pill-badge ' + catClass + '"><span class="cat-dot" aria-hidden="true"></span>' + escapeHtml(rawCat) + "</span></td>" +
+              '<td class="mono">' + escapeHtml(a.action || "—") + "</td>" +
+              '<td class="mono cell-secondary">' + escapeHtml(resourceDisplay) + "</td>" +
+              '<td class="cell-detail" title="' + escapeHtml(detailText) + '">' + escapeHtml(detailText) + "</td>" +
+              '<td class="mono cell-secondary">' + escapeHtml(a.ip_address || "—") + "</td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+
+        activityTbody.innerHTML = rowsHtml;
+      }
+
+      function renderConsole() {
+        renderMetrics();
+        renderDemoRequestsTable();
+        renderUserSelectOptions();
+        renderActiveUserChip();
+        renderAccountsTable();
+        renderActivityTable();
+      }
+
+      async function loadOverview(options) {
+        return fetchOverview(options);
+      }
+
+      async function fetchOverview(options) {
+        const opts = options || {};
+        const reqId = ++activeRequestCounter;
+        setRefreshing(true);
+        clearConsoleError();
+
+        try {
+          const response = await fetch(buildOverviewUrl(), {
+            method: "GET",
+            credentials: "same-origin",
+            headers: {
+              Accept: "application/json"
+            }
+          });
+
+          if (reqId !== activeRequestCounter) {
+            return false;
+          }
+
+          if (response.status === 401 || response.status === 403) {
+            state.authenticated = false;
+            state.usersDirectory = [];
+            state.activities = [];
+            state.demoRequests = [];
+            state.reviewingDemoRequests.clear();
+            state.stats = {};
+            hideToast();
+            setView("auth");
+            if (!opts.initial) {
+              showAuthError("Session expired. Please authenticate again.");
+            }
+            return false;
+          }
+
+          if (!response.ok) {
+            let errMsg = "Failed to load console telemetry (" + response.status + ").";
+            try {
+              const errBody = await response.json();
+              errMsg = extractErrorMessage(errBody, errMsg);
+            } catch (e) {
+              // Keep default message
+            }
+            if (state.authenticated) {
+              showConsoleError(errMsg);
+            } else {
+              setView("auth");
+              showAuthError(errMsg);
+            }
+            return false;
+          }
+
+          const data = await response.json();
+          if (reqId !== activeRequestCounter) {
+            return false;
+          }
+
+          const incomingUsers = Array.isArray(data.users)
+            ? data.users
+            : Array.isArray(data.accounts)
+              ? data.accounts
+              : [];
+          const incomingActivities = Array.isArray(data.activities)
+            ? data.activities
+            : Array.isArray(data.activity_log)
+              ? data.activity_log
+              : Array.isArray(data.logs)
+                ? data.logs
+                : [];
+          const incomingDemoRequests = Array.isArray(data.demo_requests)
+            ? data.demo_requests
+            : [];
+
+          if (!state.filters.user_id || incomingUsers.length >= state.usersDirectory.length) {
+            state.usersDirectory = incomingUsers;
+          }
+          state.activities = incomingActivities;
+          state.demoRequests = incomingDemoRequests;
+          state.stats = data.stats || data.summary || {};
+          state.authenticated = true;
+
+          setView("console");
+          renderConsole();
+
+          const now = new Date();
+          lastSyncText.textContent =
+            "Last synchronized at " +
+            now.toLocaleTimeString("en-IN", { hour12: false }) +
+            " · Click any account row to filter activity";
+          return true;
+        } catch (err) {
+          if (reqId !== activeRequestCounter) {
+            return false;
+          }
+          if (state.authenticated) {
+            showConsoleError("Network error while synchronizing telemetry.");
+          } else {
+            setView("auth");
+            showAuthError("Unable to reach authentication endpoint.");
+          }
+          return false;
+        } finally {
+          if (reqId === activeRequestCounter) {
+            setRefreshing(false);
+          }
+        }
+      }
+
+      async function reviewDemoRequest(requestId, action) {
+        if (!requestId || (action !== "approve" && action !== "reject")) {
+          return;
+        }
+        if (state.reviewingDemoRequests.has(requestId)) {
+          return;
+        }
+
+        const note = demoReviewNoteInput ? demoReviewNoteInput.value.trim() : "";
+        const payload = note ? { admin_note: note } : {};
+
+        state.reviewingDemoRequests.set(requestId, action);
+        clearConsoleError();
+        renderDemoRequestsTable();
+
+        try {
+          const response = await fetch(
+            ADMIN_BASE + "/api/demo-requests/" + encodeURIComponent(requestId) + "/" + action,
+            {
+              method: "POST",
+              credentials: "same-origin",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json"
+              },
+              body: JSON.stringify(payload)
+            }
+          );
+
+          if (response.status === 401 || response.status === 403) {
+            state.authenticated = false;
+            state.usersDirectory = [];
+            state.activities = [];
+            state.demoRequests = [];
+            state.reviewingDemoRequests.clear();
+            state.stats = {};
+            hideToast();
+            setView("auth");
+            showAuthError("Session expired. Please authenticate again.");
+            return;
+          }
+
+          if (!response.ok) {
+            let errMsg = "Unable to " + action + " demo request (" + response.status + ").";
+            try {
+              const errBody = await response.json();
+              errMsg = extractErrorMessage(errBody, errMsg);
+            } catch (parseErr) {
+              // Keep default message
+            }
+            showConsoleError(errMsg);
+            showToast(errMsg, "error");
+            return;
+          }
+
+          const updated = await response.json();
+          const record = updated && updated.demo_request ? updated.demo_request : updated;
+          if (note && demoReviewNoteInput && demoReviewNoteInput.value.trim() === note) {
+            demoReviewNoteInput.value = "";
+          }
+
+          if (record && record.id) {
+            const idx = state.demoRequests.findIndex(function (item) {
+              return String(item.id || "") === String(record.id);
+            });
+            if (idx >= 0) {
+              state.demoRequests[idx] = record;
+            }
+          }
+
+          state.reviewingDemoRequests.delete(requestId);
+          const refreshed = await loadOverview();
+          if (!state.authenticated) {
+            return;
+          }
+          if (!refreshed) {
+            if (state.stats && typeof state.stats === "object") {
+              state.stats.pending_demo_requests = state.demoRequests.filter(function (r) {
+                return String(r.status || "").toUpperCase() === "PENDING";
+              }).length;
+            }
+            renderMetrics();
+            renderDemoRequestsTable();
+          }
+
+          const emailLabel = record && record.email ? String(record.email) : requestId;
+          if (action === "approve") {
+            const grantToken = record && record.grant_token ? String(record.grant_token) : "";
+            showToast(
+              "Approved demo access for " + emailLabel + (grantToken ? " · Grant token: " + grantToken : ""),
+              "success"
+            );
+          } else {
+            showToast(
+              "Rejected demo access for " + emailLabel + " and revoked sandbox tokens.",
+              "success"
+            );
+          }
+        } catch (err) {
+          showConsoleError("Network error while updating demo access request.");
+          showToast("Network error while updating demo access request.", "error");
+        } finally {
+          if (state.reviewingDemoRequests.has(requestId)) {
+            state.reviewingDemoRequests.delete(requestId);
+            if (state.authenticated) {
+              renderDemoRequestsTable();
+            }
+          }
+        }
+      }
+
+      async function copyGrantToken(token) {
+        if (!token) return;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(token);
+            showToast("Copied grant token to clipboard.", "success");
+            return;
+          }
+        } catch (err) {
+          // Fall through to legacy fallback
+        }
+        const tempInput = document.createElement("input");
+        tempInput.value = token;
+        tempInput.setAttribute("readonly", "");
+        tempInput.style.position = "fixed";
+        tempInput.style.opacity = "0";
+        tempInput.style.pointerEvents = "none";
+        try {
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          tempInput.setSelectionRange(0, token.length);
+          const copied = document.execCommand("copy");
+          if (!copied) {
+            throw new Error("Copy command rejected");
+          }
+          showToast("Copied grant token to clipboard.", "success");
+        } catch (fallbackErr) {
+          showToast("Unable to copy token automatically. Select it manually from the badge.", "error");
+        } finally {
+          if (tempInput.parentNode) {
+            tempInput.parentNode.removeChild(tempInput);
+          }
+        }
+      }
+
+      function cancelSearchDebounce() {
+        if (searchDebounceTimer) {
+          clearTimeout(searchDebounceTimer);
+          searchDebounceTimer = null;
+        }
+      }
+
+      function selectUserFilter(userId) {
+        cancelSearchDebounce();
+        const nextId = state.filters.user_id === userId ? "" : userId;
+        state.filters.user_id = nextId;
+        filterUserSelect.value = nextId;
+        renderAccountsTable();
+        renderActiveUserChip();
+        renderActivityTable();
+        loadOverview();
+      }
+
+      function resetAllFilters() {
+        cancelSearchDebounce();
+        state.filters.search = "";
+        state.filters.category = "all";
+        state.filters.user_id = "";
+        filterSearchInput.value = "";
+        filterCategorySelect.value = "all";
+        filterUserSelect.value = "";
+        renderAccountsTable();
+        renderActiveUserChip();
+        renderActivityTable();
+        loadOverview();
+      }
+
+      // Event listeners: Passkey visibility
+      togglePasskeyVisBtn.addEventListener("click", function () {
+        const isPassword = authPasskey.type === "password";
+        authPasskey.type = isPassword ? "text" : "password";
+        eyeIconShow.hidden = isPassword;
+        eyeIconHide.hidden = !isPassword;
+        togglePasskeyVisBtn.setAttribute("aria-label", isPassword ? "Hide passkey" : "Show passkey");
+        togglePasskeyVisBtn.setAttribute("title", isPassword ? "Hide passkey" : "Show passkey");
+      });
+
+      // Event listener: Login submit
+      authForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        clearAuthError();
+
+        const passkey = authPasskey.value;
+        const username = authUsername.value.trim();
+
+        if (!passkey) {
+          showAuthError("Operator passkey is required.");
+          authPasskey.focus();
+          return;
+        }
+
+        authSubmitBtn.disabled = true;
+        authSubmitLabel.textContent = "Authenticating...";
+
+        try {
+          const res = await fetch(ADMIN_BASE + "/login", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify({
+              username: username,
+              passkey: passkey
+            })
+          });
+
+          if (!res.ok) {
+            let msg = "Invalid operator credentials.";
+            try {
+              const body = await res.json();
+              msg = extractErrorMessage(body, msg);
+            } catch (parseErr) {
+              // Keep generic error banner
+            }
+            showAuthError(msg);
+            authPasskey.select();
+            return;
+          }
+
+          authPasskey.value = "";
+          await loadOverview({ initial: false });
+        } catch (err) {
+          showAuthError("Network error while verifying passkey.");
+        } finally {
+          authSubmitBtn.disabled = false;
+          authSubmitLabel.textContent = "Unlock Console";
+        }
+      });
+
+      // Event listener: Sign Out
+      signOutBtn.addEventListener("click", async function () {
+        signOutBtn.disabled = true;
+        try {
+          await fetch(ADMIN_BASE + "/logout", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              Accept: "application/json"
+            }
+          });
+        } catch (err) {
+          // Proceed to clear local UI state regardless
+        } finally {
+          cancelSearchDebounce();
+          signOutBtn.disabled = false;
+          state.authenticated = false;
+          state.usersDirectory = [];
+          state.activities = [];
+          state.demoRequests = [];
+          state.demoStatusFilter = "all";
+          state.reviewingDemoRequests.clear();
+          state.stats = {};
+          state.filters.search = "";
+          state.filters.category = "all";
+          state.filters.user_id = "";
+          filterSearchInput.value = "";
+          filterCategorySelect.value = "all";
+          filterUserSelect.value = "";
+          if (demoStatusFilterSelect) demoStatusFilterSelect.value = "all";
+          if (demoReviewNoteInput) demoReviewNoteInput.value = "";
+          authPasskey.value = "";
+          hideToast();
+          clearAuthError();
+          clearConsoleError();
+          setView("auth");
+        }
+      });
+
+      // Event listeners: Demo access request actions & filtering
+      demoRequestsTbody.addEventListener("click", function (e) {
+        const copyBtn = e.target.closest("button[data-copy-token]");
+        if (copyBtn) {
+          const tok = copyBtn.getAttribute("data-copy-token");
+          if (tok) {
+            copyGrantToken(tok);
+          }
+          return;
+        }
+
+        const actionBtn = e.target.closest("button[data-demo-action]");
+        if (!actionBtn || actionBtn.disabled) return;
+        const action = actionBtn.getAttribute("data-demo-action");
+        const requestId = actionBtn.getAttribute("data-request-id");
+        if (requestId && (action === "approve" || action === "reject")) {
+          reviewDemoRequest(requestId, action);
+        }
+      });
+
+      demoStatusFilterSelect.addEventListener("change", function () {
+        state.demoStatusFilter = demoStatusFilterSelect.value || "all";
+        renderDemoRequestsTable();
+      });
+
+      consoleToastClose.addEventListener("click", hideToast);
+
+      // Event listener: Accounts Directory click / keyboard
+      accountsTbody.addEventListener("click", function (e) {
+        const row = e.target.closest("tr[data-user-id]");
+        if (!row) return;
+        const uid = row.getAttribute("data-user-id");
+        if (uid) {
+          selectUserFilter(uid);
+        }
+      });
+
+      accountsTbody.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const row = e.target.closest("tr[data-user-id]");
+        if (!row) return;
+        e.preventDefault();
+        const uid = row.getAttribute("data-user-id");
+        if (uid) {
+          selectUserFilter(uid);
+        }
+      });
+
+      // Event listeners: Activity filters & refresh
+      filterSearchInput.addEventListener("input", function () {
+        state.filters.search = filterSearchInput.value;
+        renderActivityTable();
+        if (searchDebounceTimer) {
+          clearTimeout(searchDebounceTimer);
+        }
+        searchDebounceTimer = setTimeout(function () {
+          loadOverview();
+        }, 260);
+      });
+
+      filterSearchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          if (searchDebounceTimer) {
+            clearTimeout(searchDebounceTimer);
+          }
+          state.filters.search = filterSearchInput.value;
+          loadOverview();
+        }
+      });
+
+      filterCategorySelect.addEventListener("change", function () {
+        cancelSearchDebounce();
+        state.filters.category = filterCategorySelect.value;
+        renderActivityTable();
+        loadOverview();
+      });
+
+      filterUserSelect.addEventListener("change", function () {
+        cancelSearchDebounce();
+        state.filters.user_id = filterUserSelect.value;
+        renderAccountsTable();
+        renderActiveUserChip();
+        renderActivityTable();
+        loadOverview();
+      });
+
+      clearUserChipBtn.addEventListener("click", function () {
+        cancelSearchDebounce();
+        state.filters.user_id = "";
+        filterUserSelect.value = "";
+        renderAccountsTable();
+        renderActiveUserChip();
+        renderActivityTable();
+        loadOverview();
+      });
+
+      activityRefreshBtn.addEventListener("click", function () {
+        loadOverview();
+      });
+
+      headerRefreshBtn.addEventListener("click", function () {
+        loadOverview();
+      });
+
+      // Boot: Check session via GET ${ADMIN_BASE}/api/overview
+      loadOverview({ initial: true });
+    })();
+  </script>
+</body>
+</html>
