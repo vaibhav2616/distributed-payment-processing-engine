@@ -15,7 +15,7 @@
 [data-theme="dark"] {
   --bg-shell:         #09090B;
   --bg-canvas:        #101013;
-  --bg-sidebar:       #0A0A0C;
+  --bg-sidebar:       #070709;
   --border-sidebar:   rgba(255, 255, 255, 0.06);
   --bg-main-canvas:   #0F0F12;
   --bg-card:          radial-gradient(95% 90% at 88% 14%, rgba(255, 255, 255, 0.065) 0%, rgba(255, 255, 255, 0.015) 45%, transparent 72%), linear-gradient(180deg, #19191D 0%, #121215 100%);
@@ -24,16 +24,16 @@
   --bg-subcard-solid: #1C1C20;
   --bg-input:         #161619;
   --bg-nav-active:    #222227;
-  --bg-nav-active-grad: linear-gradient(180deg, #27272B 0%, #1F1F23 100%);
-  --border-nav-active: rgba(255, 255, 255, 0.10);
-  --shadow-nav-active: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --bg-nav-active-grad: linear-gradient(180deg, #2B2B30 0%, #1E1E22 100%);
+  --border-nav-active: rgba(255, 255, 255, 0.12);
+  --shadow-nav-active: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.35);
   --bg-hover:         rgba(255, 255, 255, 0.04);
   --bg-overlay:       rgba(4, 4, 7, 0.78);
   --bg-table-head:    #222227;
-  --bg-card-footer:   rgba(255, 255, 255, 0.025);
+  --bg-card-footer:   linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.014) 100%);
   --border-card-footer: rgba(255, 255, 255, 0.07);
-  --bg-tooltip:       #232328;
-  --border-tooltip:   rgba(255, 255, 255, 0.12);
+  --bg-tooltip:       #222227;
+  --border-tooltip:   rgba(255, 255, 255, 0.14);
 
   --border-card:      rgba(255, 255, 255, 0.08);
   --border-subcard:   rgba(255, 255, 255, 0.07);
@@ -83,7 +83,7 @@
 [data-theme="light"] {
   --bg-shell:         #F4F4F5;
   --bg-canvas:        #FAFAFA;
-  --bg-sidebar:       #F4F4F6;
+  --bg-sidebar:       #FFFFFF;
   --border-sidebar:   #E4E4E7;
   --bg-main-canvas:   #FAFAFA;
   --bg-card:          radial-gradient(95% 90% at 88% 14%, rgba(255, 85, 26, 0.03) 0%, transparent 68%), linear-gradient(180deg, #FFFFFF 0%, #FCFCFE 100%);
@@ -92,13 +92,13 @@
   --bg-subcard-solid: #F8FAFC;
   --bg-input:         #FFFFFF;
   --bg-nav-active:    #ECEEF2;
-  --bg-nav-active-grad: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
-  --border-nav-active: #CBD5E1;
-  --shadow-nav-active: 0 2px 6px rgba(15, 23, 42, 0.08);
+  --bg-nav-active-grad: linear-gradient(180deg, #FFFFFF 0%, #F4F6F9 100%);
+  --border-nav-active: #D4DCE6;
+  --shadow-nav-active: inset 0 1px 0 #FFFFFF, 0 2px 8px rgba(15, 23, 42, 0.07);
   --bg-hover:         rgba(15, 23, 42, 0.04);
   --bg-overlay:       rgba(15, 23, 42, 0.45);
   --bg-table-head:    #F1F5F9;
-  --bg-card-footer:   #F8FAFC;
+  --bg-card-footer:   linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
   --border-card-footer: #E2E8F0;
   --bg-tooltip:       #FFFFFF;
   --border-tooltip:   #CBD5E1;
@@ -241,7 +241,7 @@ body {
 }
 
 .sidebar-search-box {
-  padding: 12px 12px 6px;
+  padding: 8px 12px 4px;
   flex-shrink: 0;
 }
 .sidebar-search-wrap {
@@ -283,8 +283,9 @@ body {
 
 .sidebar-scrollable-content {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 8px 10px 14px;
+  padding: 4px 10px 8px;
 }
 .nav-section-label {
   font-size: 10px;
@@ -292,7 +293,7 @@ body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
-  padding: 12px 10px 6px;
+  padding: 8px 10px 4px;
 }
 .nav-group-items {
   display: flex;
@@ -304,8 +305,8 @@ body {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 36px;
-  padding: 7px 10px;
+  min-height: 31px;
+  padding: 5px 10px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
@@ -354,9 +355,111 @@ body {
   border: 1px solid var(--brand-border);
   flex-shrink: 0;
 }
+.nav-count-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 19px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+[data-theme="light"] .nav-count-pill {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #334155;
+}
+.nav-item.active .nav-count-pill {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+  color: var(--brand-500);
+}
+
+.sidebar-utility-card {
+  margin: 4px 10px 6px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+}
+[data-theme="light"] .sidebar-utility-card {
+  background: linear-gradient(165deg, #F8FAFC 0%, #F1F5F9 100%);
+  border-color: #E2E8F0;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.sidebar-utility-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sidebar-utility-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-500);
+  flex-shrink: 0;
+}
+.sidebar-utility-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.sidebar-utility-desc {
+  font-size: 11px;
+  line-height: 1.38;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.sidebar-utility-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+.sidebar-utility-btn {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, border-color 0.14s, color 0.14s, opacity 0.14s;
+}
+.sidebar-utility-btn-primary {
+  background: var(--ember-grad);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+.sidebar-utility-btn-primary:hover { opacity: 0.94; }
+.sidebar-utility-btn-ghost {
+  background: var(--bg-subcard-solid);
+  border: 1px solid var(--border-input);
+  color: var(--text-secondary);
+}
+.sidebar-utility-btn-ghost:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
 
 .sidebar-bottom-footer {
-  padding: 10px;
+  padding: 8px 10px;
   border-top: 1px solid var(--border-card);
   display: flex;
   flex-direction: column;
@@ -427,21 +530,28 @@ body {
   gap: 6px;
 }
 .history-arrow-btn {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--bg-subcard);
-  border: 1px solid var(--border-subcard);
+  border: 1px solid var(--border-card);
   color: var(--text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
 .history-arrow-btn:hover {
   background: var(--bg-nav-active);
   color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+[data-theme="light"] .history-arrow-btn,
+[data-theme="light"] .btn-topbar-action {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 .topbar-breadcrumb {
@@ -513,11 +623,11 @@ body {
 }
 
 .btn-topbar-action {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   background: var(--bg-subcard);
-  border: 1px solid var(--border-subcard);
+  border: 1px solid var(--border-card);
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
@@ -755,25 +865,97 @@ body {
   box-shadow: 0 12px 30px -10px rgba(255, 85, 26, 0.45);
 }
 .bento-hero-card > div:first-child {
-  padding: 20px;
+  padding: 20px 20px 18px;
   flex: 1;
 }
 .hero-icon-tile,
 .metric-icon-tile {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   background: #FFFFFF;
   color: #111113;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
 }
 [data-theme="light"] .metric-icon-tile {
   border: 1px solid #E2E8F0;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+.bento-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bento-head-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+.bento-head-text {
+  min-width: 0;
+}
+.bento-head-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.bento-head-sub {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.bento-hero-card .bento-head-title {
+  color: #FFFFFF;
+}
+.bento-hero-card .bento-head-sub {
+  color: rgba(255, 255, 255, 0.80);
+}
+.bento-more-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s, color 0.14s;
+}
+.bento-more-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.bento-hero-card .bento-more-btn {
+  color: rgba(255, 255, 255, 0.78);
+}
+.bento-hero-card .bento-more-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+.kpi-value-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.kpi-value-row .bento-hero-val,
+.kpi-value-row .metric-val {
+  margin-top: 0;
+  line-height: 1.1;
 }
 .hero-delta-chip {
   display: inline-flex;
@@ -788,6 +970,12 @@ body {
   font-family: 'JetBrains Mono', monospace;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
   white-space: nowrap;
+  align-self: center;
+}
+.kpi-inline-badge {
+  align-self: center;
+  font-size: 11px;
+  padding: 3px 9px;
 }
 .bento-hero-label {
   font-size: 12px;
@@ -795,7 +983,7 @@ body {
   color: rgba(255, 255, 255, 0.88);
 }
 .bento-hero-val {
-  font-size: 28px;
+  font-size: 27px;
   font-weight: 800;
   color: #FFFFFF;
   letter-spacing: -0.025em;
@@ -805,11 +993,12 @@ body {
 .bento-hero-sub {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.84);
-  margin-top: 4px;
+  margin-top: 6px;
 }
 .bento-hero-footer {
-  background: rgba(0, 0, 0, 0.22);
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(16, 8, 6, 0.34), rgba(10, 6, 5, 0.62));
+  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
   padding: 11px 20px;
   display: flex;
   align-items: center;
@@ -821,7 +1010,7 @@ body {
   transition: background 0.15s ease;
 }
 .bento-hero-footer:hover {
-  background: rgba(0, 0, 0, 0.30);
+  background: linear-gradient(180deg, rgba(16, 8, 6, 0.44), rgba(10, 6, 5, 0.72));
 }
 .bento-kpi-card {
   padding: 0;
@@ -830,12 +1019,23 @@ body {
   flex-direction: column;
   justify-content: space-between;
 }
+[data-theme="dark"] .bento-kpi-card {
+  background:
+    radial-gradient(95% 90% at 88% 12%, rgba(255, 255, 255, 0.085) 0%, transparent 68%),
+    linear-gradient(180deg, #19191D 0%, #121215 100%);
+}
+[data-theme="light"] .bento-kpi-card {
+  background:
+    radial-gradient(95% 90% at 88% 12%, rgba(255, 85, 26, 0.045) 0%, rgba(248, 250, 252, 0.6) 45%, transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F9FAFB 100%);
+}
 .bento-kpi-body {
-  padding: 20px;
+  padding: 20px 20px 18px;
   flex: 1;
 }
 .bento-card-footer {
   background: var(--bg-card-footer);
+  backdrop-filter: blur(6px);
   border-top: 1px solid var(--border-card-footer);
   padding: 11px 20px;
   display: flex;
@@ -859,6 +1059,40 @@ body {
   padding: 14px;
   min-width: 0;
 }
+[data-theme="dark"] .subcard-grid-2x2 .bento-subcard {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+[data-theme="light"] .subcard-grid-2x2 .bento-subcard {
+  background: linear-gradient(155deg, #FFFFFF 0%, #F4F7FA 100%);
+  border-color: #E2E8F0;
+  box-shadow: inset 0 1px 0 #FFFFFF;
+}
+.subcard-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.subcard-val {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 5px;
+  line-height: 1.2;
+}
+.subcard-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.subcard-status-green { color: var(--success); }
+.subcard-status-green .pill-dot { background: var(--success); }
+.subcard-status-ember { color: var(--brand-500); }
+.subcard-status-ember .pill-dot { background: var(--brand-500); }
 
 /* Grids */
 .bento-strip-3 {
@@ -1178,6 +1412,90 @@ tbody td.td-strong { color: var(--text-primary); font-weight: 600; }
 tbody td.td-mono { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-secondary); }
 tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--text-primary); }
 
+.tx-row-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.tx-row-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tx-row-ref {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+.tx-emblem-tile {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.emblem-upi {
+  background: rgba(255, 85, 26, 0.14);
+  border-color: rgba(255, 85, 26, 0.34);
+  color: #FF6B2C;
+}
+.emblem-crd {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.30);
+  color: #60A5FA;
+}
+.emblem-imps {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.30);
+  color: #4ADE80;
+}
+.emblem-nach {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.30);
+  color: #FBBF24;
+}
+.emblem-default {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--text-secondary);
+}
+[data-theme="light"] .emblem-upi {
+  background: #FFF3EE;
+  border-color: #FDBA9A;
+  color: #D93808;
+}
+[data-theme="light"] .emblem-crd {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1D4ED8;
+}
+[data-theme="light"] .emblem-imps {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #047857;
+}
+[data-theme="light"] .emblem-nach {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #B45309;
+}
+[data-theme="light"] .emblem-default {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #475569;
+}
+
 /* Empty State */
 .empty-state-box {
   padding: 32px 18px;
@@ -1200,15 +1518,110 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   BAR CHART & TOOLTIP POPOVER
+   BAR CHART, Y-AXIS SCALE & TOOLTIP POPOVER
 ═══════════════════════════════════════════════════════════════════ */
+.chart-total-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-mode-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-subcard);
+  border: 1px solid var(--border-subcard);
+}
+.chart-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, box-shadow 0.14s;
+}
+.chart-mode-pill .pill-accent-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #FF551A;
+  flex-shrink: 0;
+}
+.chart-mode-pill.active {
+  background: #FFFFFF;
+  color: #09090B;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.chart-mode-pill.active .pill-accent-dot {
+  display: inline-block;
+}
+[data-theme="light"] .chart-mode-pill.active {
+  background: #09090B;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+.bar-chart-stage {
+  position: relative;
+}
+.bar-chart-frame {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.chart-y-axis {
+  width: 52px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 0 28px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: right;
+  user-select: none;
+}
+.bar-chart-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.chart-gridlines {
+  position: absolute;
+  inset: 26px 0 32px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 0;
+}
+.chart-gridlines span {
+  display: block;
+  width: 100%;
+  border-top: 1px dashed var(--chart-grid);
+}
 .bar-chart-wrap {
   position: relative;
-  height: 190px;
+  z-index: 1;
+  height: 210px;
   display: flex;
   align-items: flex-end;
   gap: 10px;
-  padding: 24px 8px 8px;
+  padding: 26px 6px 8px;
   border-bottom: 1px solid var(--chart-grid);
 }
 .bar-col {
@@ -1224,24 +1637,48 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
 }
 .bar-track {
   width: 100%;
-  max-width: 40px;
-  height: 132px;
+  max-width: 50px;
+  height: 146px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
 .bar-fill {
   width: 100%;
-  background: var(--chart-bar-grad);
-  border-radius: 8px 8px 3px 3px;
-  transition: height 0.3s ease, background 0.15s ease;
-  min-height: 4px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px 10px 6px 6px;
+  transition: height 0.3s ease, background 0.15s ease, border-color 0.15s ease;
+  min-height: 6px;
   position: relative;
 }
-.bar-col:hover .bar-fill { background: var(--chart-bar-hover-grad); }
+[data-theme="light"] .bar-fill {
+  background: linear-gradient(180deg, #CBD5E1 0%, #E2E8F0 65%, rgba(241, 245, 249, 0.55) 100%);
+  border-color: rgba(15, 23, 42, 0.06);
+}
+.bar-col:hover .bar-fill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+[data-theme="light"] .bar-col:hover .bar-fill {
+  background: linear-gradient(180deg, #94A3B8 0%, #CBD5E1 75%, rgba(226, 232, 240, 0.7) 100%);
+}
 .bar-col.highlight .bar-fill {
-  background: var(--chart-bar-ember);
-  box-shadow: 0 0 18px rgba(255, 85, 26, 0.24);
+  background: linear-gradient(180deg, #FF551A 0%, #FF7847 48%, #FFC2AB 82%, #FFF5F0 100%);
+  border-color: rgba(255, 132, 82, 0.55);
+  box-shadow: 0 6px 22px rgba(255, 85, 26, 0.28);
+}
+.bar-col.highlight .bar-fill::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.14) 100%);
+  pointer-events: none;
 }
 .bar-col.highlight .bar-fill::after {
   content: '';
@@ -1265,17 +1702,38 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
 
 .chart-popover {
   position: absolute;
-  top: 8px;
-  right: 10px;
-  background: var(--bg-tooltip);
-  border: 1px solid var(--border-tooltip);
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #222227;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
-  padding: 7px 11px;
+  padding: 6px 11px;
   font-size: 11.5px;
+  color: #FAFAFA;
   box-shadow: var(--popover-shadow);
   pointer-events: none;
   display: none;
   z-index: 20;
+  white-space: nowrap;
+}
+[data-theme="light"] .chart-popover {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #0F172A;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+.chart-tooltip-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #A1A1AA;
+}
+[data-theme="light"] .chart-tooltip-label {
+  color: #64748B;
+}
+.chart-tooltip-val {
+  font-weight: 700;
+  color: #FF6B2C;
 }
 .chart-popover.visible { display: block; }
 
@@ -2342,7 +2800,7 @@ body[data-user-role="merchant"] .guest-only-el {
   .breadcrumb-root,
   .breadcrumb-sep { display: none; }
   .topbar-right-wrap { gap: 4px; }
-  .btn-topbar-action { width: 28px; height: 28px; border-radius: 8px; }
+  .btn-topbar-action { width: 28px; height: 28px; border-radius: 50%; }
   .notif-unread-dot { top: 5px; right: 5px; }
   .user-profile-badge { height: 28px; padding: 0 5px 0 3px; gap: 3px; }
   .user-avatar-circle { width: 20px; height: 20px; font-size: 9.5px; }
@@ -2363,6 +2821,10 @@ body[data-user-role="merchant"] .guest-only-el {
   .bento-hero-card { padding: 0; border-radius: 14px; }
   .bento-hero-card > div:first-child { padding: 16px; }
   .bento-hero-footer, .bento-card-footer { padding: 10px 14px; }
+  .chart-y-axis { width: 40px; font-size: 9.5px; }
+  .bar-chart-frame { gap: 6px; }
+  .bar-chart-wrap { gap: 6px; padding: 24px 2px 8px; }
+  .bar-label { font-size: 10px; }
   .table-wrap { padding: 6px; border-radius: 12px; }
   thead th, tbody td { padding: 9px 10px; }
   .page-header-title { font-size: 20px; word-break: break-word; }
@@ -2449,6 +2911,7 @@ body[data-user-role="merchant"] .guest-only-el {
         <button type="button" class="nav-item merchant-only-el" id="nav-btn-payments" data-role="merchant" data-page="page-payments" onclick="navigateTo('page-payments')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <span class="nav-item-label">Transactions</span>
+          <span class="nav-count-pill" id="nav-payments-count" style="display:none">0</span>
         </button>
       </div>
 
@@ -2499,6 +2962,30 @@ body[data-user-role="merchant"] .guest-only-el {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           <span class="nav-item-label">Developers</span>
         </button>
+      </div>
+    </div>
+
+    <div class="sidebar-utility-card consumer-only-el" data-role="consumer-only">
+      <div class="sidebar-utility-head">
+        <span class="sidebar-utility-dot"></span>
+        <div class="sidebar-utility-title">Merchant Clearing</div>
+      </div>
+      <div class="sidebar-utility-desc">Unlock IMPS payouts, BharatQR &amp; GPV analytics</div>
+      <div class="sidebar-utility-actions">
+        <button type="button" class="sidebar-utility-btn sidebar-utility-btn-primary" onclick="navigateTo('page-merchant-onboarding')">Register</button>
+        <button type="button" class="sidebar-utility-btn sidebar-utility-btn-ghost" onclick="navigateTo('page-home')">Learn more</button>
+      </div>
+    </div>
+
+    <div class="sidebar-utility-card merchant-only-el" data-role="merchant">
+      <div class="sidebar-utility-head">
+        <span class="sidebar-utility-dot"></span>
+        <div class="sidebar-utility-title">Nodal API &amp; Relay</div>
+      </div>
+      <div class="sidebar-utility-desc">UPI 2.0 &bull; IMPS &bull; Double-Entry Ledger</div>
+      <div class="sidebar-utility-actions">
+        <button type="button" class="sidebar-utility-btn sidebar-utility-btn-primary" onclick="navigateTo('page-terminal')">Terminal</button>
+        <button type="button" class="sidebar-utility-btn sidebar-utility-btn-ghost" onclick="window.open('/docs', '_blank', 'noopener')">API Docs</button>
       </div>
     </div>
 
@@ -2555,6 +3042,10 @@ body[data-user-role="merchant"] .guest-only-el {
             <span>Consumer</span>
           </button>
         </div>
+
+        <button type="button" class="btn-topbar-action" id="btn-topbar-docs" onclick="window.open('/docs', '_blank', 'noopener')" title="API Documentation" aria-label="API Documentation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
 
         <div style="position:relative">
           <button type="button" class="btn-topbar-action" id="btn-notifications" onclick="toggleNotificationPopover(event)" title="Notifications" aria-label="Notifications">
@@ -2637,17 +3128,31 @@ body[data-user-role="merchant"] .guest-only-el {
         <div class="bento-strip-3">
           <div class="bento-hero-card">
             <div>
-              <div class="flex items-center justify-between">
-                <span class="bento-hero-label">Clearing Architecture</span>
-                <div class="flex items-center gap-2">
-                  <span class="hero-delta-chip">NPCI 2.0</span>
+              <div class="bento-card-head">
+                <div class="bento-head-left">
                   <div class="hero-icon-tile">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                   </div>
+                  <div class="bento-head-text">
+                    <div class="bento-head-title">Clearing Architecture</div>
+                    <div class="bento-head-sub">Dual-tier Redis + PG idempotency</div>
+                  </div>
                 </div>
+                <button type="button" class="bento-more-btn merchant-only-el" onclick="navigateTo('page-terminal')" title="Open Virtual Terminal" aria-label="Open Virtual Terminal">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
+                <button type="button" class="bento-more-btn consumer-only-el" onclick="navigateTo('page-consumer-checkout')" title="Open Checkout" aria-label="Open Checkout">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
+                <button type="button" class="bento-more-btn guest-only-el" onclick="navigateTo('page-auth-hub')" title="Sign In" aria-label="Sign In">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
-              <div class="bento-hero-val">NPCI ISO 20022</div>
-              <div class="bento-hero-sub">Dual-tier Redis + PostgreSQL idempotency with &lt;45ms P99 target</div>
+              <div class="kpi-value-row">
+                <div class="bento-hero-val">NPCI ISO 20022</div>
+                <span class="hero-delta-chip">NPCI 2.0</span>
+              </div>
+              <div class="bento-hero-sub">Sub-45ms P99 target across UPI 2.0, IMPS &amp; RuPay</div>
             </div>
             <div class="bento-hero-footer merchant-only-el" onclick="navigateTo('page-terminal')">
               <span>Open Virtual Terminal</span>
@@ -2665,17 +3170,28 @@ body[data-user-role="merchant"] .guest-only-el {
 
           <div class="bento-card bento-kpi-card">
             <div class="bento-kpi-body">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
+              <div class="bento-card-head">
+                <div class="bento-head-left">
                   <div class="metric-icon-tile">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                   </div>
-                  <span class="card-subtitle">Double-Entry Invariant</span>
+                  <div class="bento-head-text">
+                    <div class="bento-head-title">Double-Entry Invariant</div>
+                    <div class="bento-head-sub">Zero-sum ledger reconciliation</div>
+                  </div>
                 </div>
-                <span class="status-pill status-captured"><span class="pill-dot"></span>Balanced</span>
+                <button type="button" class="bento-more-btn merchant-only-el" onclick="navigateTo('page-ledger')" title="Inspect Ledger" aria-label="Inspect Ledger">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
+                <button type="button" class="bento-more-btn non-merchant-el" onclick="navigateTo('page-consumer-hub')" title="Disputes &amp; Refunds" aria-label="Disputes &amp; Refunds">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
-              <div class="metric-val mono" data-inr="0" id="home-invariant-val">&#8377;0.00</div>
-              <div class="metric-sub">&Sigma; Debits &minus; &Sigma; Credits = 0 across all settled transactions</div>
+              <div class="kpi-value-row">
+                <div class="metric-val mono" data-inr="0" id="home-invariant-val">&#8377;0.00</div>
+                <span class="status-pill status-captured kpi-inline-badge"><span class="pill-dot"></span>Balanced</span>
+              </div>
+              <div class="metric-sub">&Sigma; Debits &minus; &Sigma; Credits = 0 across settled entries</div>
             </div>
             <div class="bento-card-footer merchant-only-el" onclick="navigateTo('page-ledger')">
               <span>Verify ledger</span>
@@ -2689,17 +3205,28 @@ body[data-user-role="merchant"] .guest-only-el {
 
           <div class="bento-card bento-kpi-card">
             <div class="bento-kpi-body">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
+              <div class="bento-card-head">
+                <div class="bento-head-left">
                   <div class="metric-icon-tile">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                   </div>
-                  <span class="card-subtitle">Acquirer Circuit Breakers</span>
+                  <div class="bento-head-text">
+                    <div class="bento-head-title">Acquirer Circuit Breakers</div>
+                    <div class="bento-head-sub">Autonomous multi-bank cascade</div>
+                  </div>
                 </div>
-                <span class="status-pill status-captured"><span class="pill-dot"></span>4 / 4 Healthy</span>
+                <button type="button" class="bento-more-btn merchant-only-el" onclick="navigateTo('page-system')" title="Gateway Health" aria-label="Gateway Health">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
+                <button type="button" class="bento-more-btn non-merchant-el" onclick="navigateTo('page-consumer-lookout')" title="Payment Methods" aria-label="Payment Methods">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
-              <div class="metric-val">HDFC &bull; ICICI &bull; SBI &bull; Axis</div>
-              <div class="metric-sub">Autonomous cascade failover with Kafka outbox event streaming</div>
+              <div class="kpi-value-row">
+                <div class="metric-val" style="font-size:21px">HDFC &bull; ICICI &bull; SBI &bull; Axis</div>
+                <span class="status-pill status-captured kpi-inline-badge"><span class="pill-dot"></span>4 / 4 Healthy</span>
+              </div>
+              <div class="metric-sub">Kafka outbox relay &amp; failover circuit routing</div>
             </div>
             <div class="bento-card-footer merchant-only-el" onclick="navigateTo('page-system')">
               <span>View summary</span>
@@ -3200,16 +3727,24 @@ body[data-user-role="merchant"] .guest-only-el {
         <div class="bento-strip-3">
           <div class="bento-hero-card">
             <div>
-              <div class="flex items-center justify-between">
-                <span class="bento-hero-label" id="overview-hero-label">Gross Processing Volume (GPV)</span>
-                <div class="flex items-center gap-2">
-                  <span class="hero-delta-chip" id="kpi-delta-chip">0.0%</span>
+              <div class="bento-card-head">
+                <div class="bento-head-left">
                   <div class="hero-icon-tile">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                   </div>
+                  <div class="bento-head-text">
+                    <div class="bento-head-title" id="overview-hero-label">Gross Processing Volume (GPV)</div>
+                    <div class="bento-head-sub">Real-time nodal clearing inflow</div>
+                  </div>
                 </div>
+                <button type="button" class="bento-more-btn" onclick="navigateTo('page-payments')" title="View Settlement Ledger" aria-label="View Settlement Ledger">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
-              <div class="bento-hero-val mono" id="kpi-volume">&#8377;0.00</div>
+              <div class="kpi-value-row">
+                <div class="bento-hero-val mono" id="kpi-volume">&#8377;0.00</div>
+                <span class="hero-delta-chip" id="kpi-delta-chip">0.0%</span>
+              </div>
               <div class="bento-hero-sub" id="overview-hero-sub">Wallet Balance: &#8377;0.00</div>
             </div>
             <div class="bento-hero-footer" onclick="navigateTo('page-payments')">
@@ -3220,16 +3755,24 @@ body[data-user-role="merchant"] .guest-only-el {
 
           <div class="bento-card bento-kpi-card">
             <div class="bento-kpi-body">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
+              <div class="bento-card-head">
+                <div class="bento-head-left">
                   <div class="metric-icon-tile">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="20 6 9 17 4 12"/></svg>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="20 6 9 17 4 12"/></svg>
                   </div>
-                  <span class="card-subtitle">Captured Settlements</span>
+                  <div class="bento-head-text">
+                    <div class="bento-head-title">Captured Settlements</div>
+                    <div class="bento-head-sub">Cleared UPI 2.0 &amp; card flow</div>
+                  </div>
                 </div>
-                <span class="status-pill status-captured"><span class="pill-dot"></span>Captured</span>
+                <button type="button" class="bento-more-btn" onclick="navigateTo('page-payments')" title="View Captured Transactions" aria-label="View Captured Transactions">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
-              <div class="metric-val mono" id="kpi-today-amt">&#8377;0.00</div>
+              <div class="kpi-value-row">
+                <div class="metric-val mono" id="kpi-today-amt">&#8377;0.00</div>
+                <span class="status-pill status-captured kpi-inline-badge"><span class="pill-dot"></span>Captured</span>
+              </div>
               <div class="metric-sub" id="kpi-captured-count">0 captured transactions</div>
             </div>
             <div class="bento-card-footer" onclick="navigateTo('page-payments')">
@@ -3240,16 +3783,24 @@ body[data-user-role="merchant"] .guest-only-el {
 
           <div class="bento-card bento-kpi-card">
             <div class="bento-kpi-body">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
+              <div class="bento-card-head">
+                <div class="bento-head-left">
                   <div class="metric-icon-tile">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   </div>
-                  <span class="card-subtitle">Pending &amp; Refunded</span>
+                  <div class="bento-head-text">
+                    <div class="bento-head-title">Pending &amp; Refunded</div>
+                    <div class="bento-head-sub">In-flight escrow &amp; reversal hold</div>
+                  </div>
                 </div>
-                <span class="status-pill status-pending"><span class="pill-dot"></span>Escrow</span>
+                <button type="button" class="bento-more-btn" onclick="navigateTo('page-ledger')" title="Inspect Ledger Entries" aria-label="Inspect Ledger Entries">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
-              <div class="metric-val mono" id="kpi-refunds-amt">&#8377;0.00</div>
+              <div class="kpi-value-row">
+                <div class="metric-val mono" id="kpi-refunds-amt">&#8377;0.00</div>
+                <span class="status-pill status-pending kpi-inline-badge"><span class="pill-dot"></span>Escrow</span>
+              </div>
               <div class="metric-sub" id="kpi-pending-count">0 pending &bull; 0 refunded</div>
             </div>
             <div class="bento-card-footer" onclick="navigateTo('page-ledger')">
@@ -3265,33 +3816,40 @@ body[data-user-role="merchant"] .guest-only-el {
             <div class="card-header" style="margin-bottom:0">
               <div>
                 <div class="card-title">Clearing &amp; Rail Telemetry</div>
-                <div class="card-subtitle">Live account clearing metrics</div>
+                <div class="card-subtitle">FX Base: INR &middot; Nodal Cascade: HDFC / ICICI</div>
               </div>
-              <span class="badge badge-ember" id="overview-role-pill">MERCHANT</span>
+              <div class="flex items-center gap-2">
+                <span class="badge badge-ember" id="overview-role-pill">MERCHANT</span>
+                <button type="button" class="btn btn-primary btn-sm" style="border-radius:999px" onclick="navigateTo('page-terminal')">+ Terminal</button>
+              </div>
             </div>
 
             <div class="subcard-grid-2x2">
               <div class="bento-subcard">
-                <div style="font-size:11px;color:var(--text-muted)">Authorization Rate</div>
-                <div style="font-size:18px;font-weight:700;margin-top:4px" class="mono" id="subcard-success-rate">0.0%</div>
+                <div class="subcard-label">Authorization Rate</div>
+                <div class="subcard-val mono" id="subcard-success-rate">0.0%</div>
+                <div class="subcard-status subcard-status-green"><span class="pill-dot"></span>Active &middot; NPCI Switch</div>
               </div>
               <div class="bento-subcard">
-                <div style="font-size:11px;color:var(--text-muted)">Settlement Rail</div>
-                <div style="font-size:15px;font-weight:700;margin-top:4px" id="subcard-rail">UPI 2.0 / IMPS</div>
+                <div class="subcard-label">Settlement Rail</div>
+                <div class="subcard-val" style="font-size:17px" id="subcard-rail">UPI 2.0 / IMPS</div>
+                <div class="subcard-status subcard-status-ember"><span class="pill-dot"></span>Active &middot; T+0 Clearing</div>
               </div>
               <div class="bento-subcard">
-                <div style="font-size:11px;color:var(--text-muted)">Total Transactions</div>
-                <div style="font-size:18px;font-weight:700;margin-top:4px" class="mono" id="subcard-total-tx">0</div>
+                <div class="subcard-label">Total Transactions</div>
+                <div class="subcard-val mono" id="subcard-total-tx">0</div>
+                <div class="subcard-status subcard-status-green"><span class="pill-dot"></span>Active &middot; ACID UoW</div>
               </div>
               <div class="bento-subcard">
-                <div style="font-size:11px;color:var(--text-muted)">Ledger Invariant</div>
-                <div style="font-size:15px;font-weight:700;margin-top:4px;color:var(--success)" class="mono" id="subcard-invariant">&#8377;0.00</div>
+                <div class="subcard-label">Ledger Invariant</div>
+                <div class="subcard-val mono" style="color:var(--success)" id="subcard-invariant">&#8377;0.00</div>
+                <div class="subcard-status subcard-status-green"><span class="pill-dot"></span>Active &middot; Zero-Sum</div>
               </div>
             </div>
 
             <div class="flex flex-wrap gap-2">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('page-terminal')">Open Terminal</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('page-payouts')">IMPS Disbursal</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('page-system')">Gateway Health</button>
             </div>
           </div>
 
@@ -3299,17 +3857,33 @@ body[data-user-role="merchant"] .guest-only-el {
             <div class="card-header">
               <div>
                 <div class="card-title">Settlement Volume Breakdown</div>
+                <div class="chart-total-val mono" id="ov-chart-total">&#8377;0.00</div>
                 <div class="card-subtitle" id="overview-chart-sub">Volume across active clearing periods</div>
               </div>
-              <span class="badge badge-muted" id="overview-chart-tf-badge">6M</span>
+              <div class="chart-mode-pills" id="overview-chart-pills">
+                <button type="button" class="chart-mode-pill active" data-tf="6m" onclick="switchOverviewTimeframe('6m')">
+                  <span class="pill-accent-dot"></span><span>6M</span>
+                </button>
+                <button type="button" class="chart-mode-pill" data-tf="1y" onclick="switchOverviewTimeframe('1y')">
+                  <span class="pill-accent-dot"></span><span>1Y</span>
+                </button>
+              </div>
             </div>
 
-            <div style="position:relative">
-              <div class="chart-popover" id="overview-bar-tooltip">
-                <div style="font-size:10.5px;color:var(--text-muted)" id="overview-tooltip-label">Period</div>
-                <div class="mono" style="font-weight:700;color:var(--brand-500)" id="overview-tooltip-val">&#8377;0.00</div>
+            <div class="bar-chart-stage">
+              <div class="bar-chart-frame">
+                <div class="chart-y-axis" id="overview-chart-yaxis"></div>
+                <div class="bar-chart-plot">
+                  <div class="chart-popover" id="overview-bar-tooltip">
+                    <div class="chart-tooltip-label" id="overview-tooltip-label">Period</div>
+                    <div class="mono chart-tooltip-val" id="overview-tooltip-val">&#8377;0.00</div>
+                  </div>
+                  <div class="chart-gridlines" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="bar-chart-wrap" id="overview-bar-chart"></div>
+                </div>
               </div>
-              <div class="bar-chart-wrap" id="overview-bar-chart"></div>
             </div>
           </div>
         </div>
@@ -3685,14 +4259,25 @@ body[data-user-role="merchant"] .guest-only-el {
         <div class="bento-strip-3">
           <div class="bento-hero-card">
             <div>
-              <div class="flex items-center justify-between">
-                <span class="bento-hero-label">Available Wallet Balance</span>
-                <div class="hero-icon-tile">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/></svg>
+              <div class="bento-card-head">
+                <div class="bento-head-left">
+                  <div class="hero-icon-tile">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/></svg>
+                  </div>
+                  <div class="bento-head-text">
+                    <div class="bento-head-title">Available Wallet Balance</div>
+                    <div class="bento-head-sub" id="lookout-hero-currency">Active Currency: INR</div>
+                  </div>
                 </div>
+                <button type="button" class="bento-more-btn" onclick="navigateTo('page-consumer-checkout')" title="Open Checkout" aria-label="Open Checkout">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
-              <div class="bento-hero-val mono" id="lookout-hero-balance">&#8377;0.00</div>
-              <div class="bento-hero-sub" id="lookout-hero-currency">Active Currency: INR</div>
+              <div class="kpi-value-row">
+                <div class="bento-hero-val mono" id="lookout-hero-balance">&#8377;0.00</div>
+                <span class="hero-delta-chip">VERIFIED</span>
+              </div>
+              <div class="bento-hero-sub">Instant clearing across UPI 2.0 &amp; RuPay 3DS2</div>
             </div>
             <div class="bento-hero-footer" onclick="navigateTo('page-consumer-checkout')">
               <span>Pay via UPI 2.0 / RuPay</span>
@@ -3702,13 +4287,24 @@ body[data-user-role="merchant"] .guest-only-el {
 
           <div class="bento-card bento-kpi-card">
             <div class="bento-kpi-body">
-              <div class="flex items-center justify-between">
-                <span class="card-subtitle">Tokenized Cards</span>
-                <div class="metric-icon-tile">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <div class="bento-card-head">
+                <div class="bento-head-left">
+                  <div class="metric-icon-tile">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                  </div>
+                  <div class="bento-head-text">
+                    <div class="bento-head-title">Tokenized Cards</div>
+                    <div class="bento-head-sub">Hardware security vault</div>
+                  </div>
                 </div>
+                <button type="button" class="bento-more-btn" onclick="openAddCardModal()" title="Add Tokenized Card" aria-label="Add Tokenized Card">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
-              <div class="metric-val mono" id="lookout-cards-count">0</div>
+              <div class="kpi-value-row">
+                <div class="metric-val mono" id="lookout-cards-count">0</div>
+                <span class="status-pill status-captured kpi-inline-badge"><span class="pill-dot"></span>Vault Ready</span>
+              </div>
               <div class="metric-sub">HSM Level 1 tokenized payment instruments</div>
             </div>
             <div class="bento-card-footer" onclick="openAddCardModal()">
@@ -3719,13 +4315,24 @@ body[data-user-role="merchant"] .guest-only-el {
 
           <div class="bento-card bento-kpi-card">
             <div class="bento-kpi-body">
-              <div class="flex items-center justify-between">
-                <span class="card-subtitle">Linked UPI VPAs</span>
-                <div class="metric-icon-tile">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <div class="bento-card-head">
+                <div class="bento-head-left">
+                  <div class="metric-icon-tile">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  </div>
+                  <div class="bento-head-text">
+                    <div class="bento-head-title">Linked UPI VPAs</div>
+                    <div class="bento-head-sub">Instant NPCI handles</div>
+                  </div>
                 </div>
+                <button type="button" class="bento-more-btn" onclick="openAddVpaModal()" title="Link UPI VPA" aria-label="Link UPI VPA">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
               </div>
-              <div class="metric-val mono" id="lookout-vpas-count">0</div>
+              <div class="kpi-value-row">
+                <div class="metric-val mono" id="lookout-vpas-count">0</div>
+                <span class="status-pill status-captured kpi-inline-badge"><span class="pill-dot"></span>NPCI 2.0</span>
+              </div>
               <div class="metric-sub">Instant NPCI peer &amp; merchant handles</div>
             </div>
             <div class="bento-card-footer" onclick="openAddVpaModal()">
@@ -6126,10 +6733,17 @@ function syncAuthUI() {
   const modeSwitcher = document.getElementById('role-mode-switcher');
   const cta = document.getElementById('topbar-primary-cta');
   const sbAuthLbl = document.getElementById('sidebar-auth-label');
+  const navPayCount = document.getElementById('nav-payments-count');
   const mbDashBtn = document.getElementById('mb-btn-dashboard');
   const mbDashLbl = document.getElementById('mb-dashboard-label');
   const mbTermBtn = document.getElementById('mb-btn-terminal');
   const mbTermLbl = document.getElementById('mb-terminal-label');
+
+  if (navPayCount) {
+    const txLen = Array.isArray(state.payments) ? state.payments.length : 0;
+    navPayCount.textContent = String(txLen);
+    navPayCount.style.display = (isMerchantUser && txLen > 0) ? 'inline-flex' : 'none';
+  }
 
   const alreadyMerchantCard = document.getElementById('onboard-already-merchant');
   const onboardingGrid = document.getElementById('merchant-onboarding-grid');
@@ -6475,6 +7089,16 @@ function renderDashboardMetrics() {
   const totEl = document.getElementById('subcard-total-tx');
   if (totEl) totEl.textContent = String(payments.length);
 
+  const chartTotEl = document.getElementById('ov-chart-total');
+  if (chartTotEl) chartTotEl.textContent = formatCurrency(totalVol);
+
+  const navPayCount = document.getElementById('nav-payments-count');
+  if (navPayCount) {
+    const isMerch = state.user?.role === 'merchant';
+    navPayCount.textContent = String(payments.length);
+    navPayCount.style.display = (isMerch && payments.length > 0) ? 'inline-flex' : 'none';
+  }
+
   const invEl = document.getElementById('subcard-invariant');
   if (invEl) invEl.textContent = formatCurrency(0);
 
@@ -6487,22 +7111,60 @@ function switchOverviewTimeframe(tf) {
   document.querySelectorAll('#overview-timeframe-pills .timeframe-pill').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-tf') === tf);
   });
-  const badge = document.getElementById('overview-chart-tf-badge');
-  if (badge) badge.textContent = tf.toUpperCase();
+  document.querySelectorAll('#overview-chart-pills .chart-mode-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-tf') === tf);
+  });
   renderOverviewBarChart();
   logActivity('timeframe_changed', { timeframe: tf });
 }
 
+function formatCompactAxisTick(inrAmount) {
+  const sym = getCurrencySymbol();
+  const converted = convertFromInr(inrAmount);
+  if (converted <= 0) return `${sym}0`;
+  if ((state.currency || 'INR') === 'INR') {
+    if (converted >= 10000000) return `${sym}${(converted / 10000000).toFixed(1).replace(/\.0$/, '')}Cr`;
+    if (converted >= 100000) return `${sym}${(converted / 100000).toFixed(1).replace(/\.0$/, '')}L`;
+    if (converted >= 1000) return `${sym}${(converted / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  } else {
+    if (converted >= 1000000) return `${sym}${(converted / 1000000).toFixed(1).replace(/\.0$/, '')}M`;
+    if (converted >= 1000) return `${sym}${(converted / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+  }
+  if (converted >= 10) return `${sym}${Math.round(converted)}`;
+  return `${sym}${Number(converted.toFixed(1))}`;
+}
+
+function computeNiceAxisMaxInr(rawMaxInr) {
+  const dispMax = convertFromInr(rawMaxInr);
+  if (dispMax <= 0) return Math.max(rawMaxInr, 1);
+  const rawStep = dispMax / 3;
+  const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+  const norm = rawStep / mag;
+  const steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+  const niceNorm = steps.find(s => s >= norm - 1e-9) || 10;
+  const niceDispMax = niceNorm * mag * 3;
+  const niceInr = toCanonicalInr(niceDispMax, state.currency);
+  return niceInr > 0 ? niceInr : Math.max(rawMaxInr, 1);
+}
+
 function renderOverviewBarChart() {
   const wrap = document.getElementById('overview-bar-chart');
+  const yAxis = document.getElementById('overview-chart-yaxis');
   const tooltip = document.getElementById('overview-bar-tooltip');
   const tLabel = document.getElementById('overview-tooltip-label');
   const tVal = document.getElementById('overview-tooltip-val');
+  const chartTotEl = document.getElementById('ov-chart-total');
   if (!wrap) return;
 
   const payments = state.payments || [];
+  const totalVol = payments.reduce((acc, p) => acc + getItemInrAmount(p), 0);
+  if (chartTotEl) chartTotEl.textContent = formatCurrency(totalVol);
+
   if (payments.length === 0) {
     state.peakChartBucket = null;
+    if (yAxis) {
+      yAxis.innerHTML = `<span></span><span></span><span></span><span>${escapeHtml(formatCompactAxisTick(0))}</span>`;
+    }
     wrap.innerHTML = `<div style="width:100%;text-align:center;color:var(--text-muted);font-size:12.5px;padding-bottom:54px">No settlement volume recorded yet — process a payment in the Terminal to populate chart bars.</div>`;
     if (tooltip) tooltip.classList.remove('visible');
     return;
@@ -6520,35 +7182,49 @@ function renderOverviewBarChart() {
     const slot = buckets.length - 1 - (idx % buckets.length);
     totals[slot] += getItemInrAmount(p);
   });
-  const maxVal = Math.max(...totals, 1);
+  const rawMax = Math.max(...totals, 1);
+  const niceMax = computeNiceAxisMaxInr(rawMax);
   const peakIdx = totals.indexOf(Math.max(...totals));
 
+  if (yAxis) {
+    const ticks = [niceMax, (niceMax * 2) / 3, niceMax / 3, 0];
+    yAxis.innerHTML = ticks.map(v => `<span>${escapeHtml(formatCompactAxisTick(v))}</span>`).join('');
+  }
+
   wrap.innerHTML = buckets.map((lbl, idx) => {
-    const pct = Math.max(8, Math.round((totals[idx] / maxVal) * 100));
+    const pct = Math.max(8, Math.min(100, Math.round((totals[idx] / niceMax) * 100)));
     const isPeak = idx === peakIdx && totals[idx] > 0;
+    const leftPct = Math.max(16, Math.min(84, Math.round(((idx + 0.5) / buckets.length) * 100)));
     return `
-      <div class="bar-col ${isPeak ? 'highlight' : ''}" onmouseenter="showBarTooltip('${lbl}', ${totals[idx]})" onmouseleave="hideBarTooltip()">
+      <div class="bar-col ${isPeak ? 'highlight' : ''}" onmouseenter="showBarTooltip('${lbl}', ${totals[idx]}, ${leftPct})" onmouseleave="hideBarTooltip()">
         <div class="bar-track"><div class="bar-fill" style="height:${pct}%"></div></div>
         <span class="bar-label">${lbl}</span>
       </div>
     `;
   }).join('');
 
-  state.peakChartBucket = { label: buckets[peakIdx], amount: totals[peakIdx] };
+  const peakLeftPct = Math.max(16, Math.min(84, Math.round(((peakIdx + 0.5) / buckets.length) * 100)));
+  state.peakChartBucket = { label: buckets[peakIdx], amount: totals[peakIdx], leftPct: peakLeftPct };
   if (tLabel && tVal && tooltip) {
     tLabel.textContent = state.peakChartBucket.label;
     tVal.textContent = formatCurrency(state.peakChartBucket.amount);
+    tooltip.style.left = `${peakLeftPct}%`;
     tooltip.classList.add('visible');
   }
 }
 
-function showBarTooltip(label, amountInr) {
+function showBarTooltip(label, amountInr, leftPct = null) {
   const tooltip = document.getElementById('overview-bar-tooltip');
   const tLabel = document.getElementById('overview-tooltip-label');
   const tVal = document.getElementById('overview-tooltip-val');
   if (tLabel) tLabel.textContent = label;
   if (tVal) tVal.textContent = formatCurrency(amountInr);
-  if (tooltip) tooltip.classList.add('visible');
+  if (tooltip) {
+    if (typeof leftPct === 'number' && !Number.isNaN(leftPct)) {
+      tooltip.style.left = `${leftPct}%`;
+    }
+    tooltip.classList.add('visible');
+  }
 }
 
 function hideBarTooltip() {
@@ -6558,10 +7234,30 @@ function hideBarTooltip() {
   if (state.peakChartBucket && tooltip) {
     if (tLabel) tLabel.textContent = state.peakChartBucket.label;
     if (tVal) tVal.textContent = formatCurrency(state.peakChartBucket.amount);
+    if (typeof state.peakChartBucket.leftPct === 'number') {
+      tooltip.style.left = `${state.peakChartBucket.leftPct}%`;
+    }
     tooltip.classList.add('visible');
   } else if (tooltip) {
     tooltip.classList.remove('visible');
   }
+}
+
+function channelEmblemHtml(channelRaw, gatewayRaw) {
+  const combined = `${channelRaw || ''} ${gatewayRaw || ''}`.toUpperCase();
+  if (combined.includes('UPI') || combined.includes('QR') || combined.includes('BHARAT')) {
+    return '<span class="tx-emblem-tile emblem-upi" aria-hidden="true">UPI</span>';
+  }
+  if (combined.includes('CARD') || combined.includes('RUPAY') || combined.includes('3DS') || combined.includes('VISA') || combined.includes('MASTER') || combined.includes('MOTO')) {
+    return '<span class="tx-emblem-tile emblem-crd" aria-hidden="true">CRD</span>';
+  }
+  if (combined.includes('IMPS') || combined.includes('NEFT') || combined.includes('RTGS') || combined.includes('NETBANKING')) {
+    return '<span class="tx-emblem-tile emblem-imps" aria-hidden="true">IMPS</span>';
+  }
+  if (combined.includes('ENACH') || combined.includes('NACH') || combined.includes('EMI') || combined.includes('MANDATE')) {
+    return '<span class="tx-emblem-tile emblem-nach" aria-hidden="true">NACH</span>';
+  }
+  return '<span class="tx-emblem-tile emblem-default" aria-hidden="true">TXN</span>';
 }
 
 function statusPillHtml(statusRaw) {
@@ -6625,8 +7321,13 @@ function renderPaymentsTable() {
     overviewTbody.innerHTML = filtered.slice(0, 12).map(p => `
       <tr onclick="openPaymentDrawer('${escapeAttr(p.id)}')" data-status="${escapeAttr((p.status || '').toUpperCase())}">
         <td class="td-strong">
-          <div>${escapeHtml(p.customer_name || p.reference_id || 'Payment Request')}</div>
-          <div class="mono" style="font-size:11px;color:var(--text-muted)">${escapeHtml(p.reference_id || p.id)}</div>
+          <div class="tx-row-identity">
+            ${channelEmblemHtml(p.channel, p.gateway_ref)}
+            <div style="min-width:0">
+              <div class="tx-row-name">${escapeHtml(p.customer_name || p.reference_id || 'Payment Request')}</div>
+              <div class="mono tx-row-ref">${escapeHtml(p.reference_id || p.id)}</div>
+            </div>
+          </div>
         </td>
         <td class="td-mono">${escapeHtml(p.channel || 'UPI_2.0')}</td>
         <td>${statusPillHtml(p.status)}</td>
