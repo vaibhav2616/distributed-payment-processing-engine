@@ -780,7 +780,7 @@ body {
 }
 .page { display: none; width: 100%; }
 .page.active { display: block; animation: fadeIn 0.16s ease; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 /* Auth portal isolates sidebar/topbar cleanly */
 [data-portal="auth"] #sidebar,
@@ -805,6 +805,7 @@ body {
   flex-direction: column;
   flex: 1;
   min-height: 100vh;
+  animation: none;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1815,10 +1816,10 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
   overflow-x: clip;
   isolation: isolate;
   background:
-    radial-gradient(62% 52% at 12% 10%, rgba(255, 91, 27, 0.14) 0%, rgba(235, 67, 13, 0.04) 44%, transparent 72%),
-    radial-gradient(56% 50% at 90% 88%, rgba(235, 67, 13, 0.12) 0%, rgba(255, 85, 26, 0.035) 45%, transparent 74%),
-    radial-gradient(50% 44% at 52% 0%, rgba(255, 255, 255, 0.03) 0%, transparent 70%),
-    linear-gradient(165deg, #0A0A0C 0%, #0F0F12 52%, #09090B 100%);
+    radial-gradient(58% 54% at 18% 36%, rgba(255, 85, 26, 0.16) 0%, rgba(217, 56, 8, 0.05) 45%, transparent 74%),
+    radial-gradient(50% 46% at 88% 84%, rgba(235, 67, 13, 0.11) 0%, rgba(255, 85, 26, 0.03) 48%, transparent 74%),
+    radial-gradient(60% 34% at 50% 0%, rgba(255, 255, 255, 0.035) 0%, transparent 70%),
+    linear-gradient(168deg, #070709 0%, #0C0C10 52%, #0A0A0C 100%);
 }
 .auth-stage::before {
   content: '';
@@ -1827,11 +1828,11 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
   pointer-events: none;
   z-index: 0;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.038) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.038) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.036) 1px, transparent 1px);
   background-size: 48px 48px;
-  -webkit-mask-image: radial-gradient(ellipse 85% 78% at 50% 42%, #000 28%, rgba(0, 0, 0, 0.45) 68%, transparent 100%);
-  mask-image: radial-gradient(ellipse 85% 78% at 50% 42%, #000 28%, rgba(0, 0, 0, 0.45) 68%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 88% 80% at 50% 42%, #000 28%, rgba(0, 0, 0, 0.42) 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 80% at 50% 42%, #000 28%, rgba(0, 0, 0, 0.42) 68%, transparent 100%);
 }
 .auth-stage::after {
   content: '';
@@ -1840,36 +1841,37 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
   pointer-events: none;
   z-index: 0;
   background:
-    radial-gradient(480px circle at 16% 18%, rgba(255, 91, 27, 0.09), transparent 70%),
-    radial-gradient(520px circle at 84% 82%, rgba(235, 67, 13, 0.08), transparent 70%);
+    radial-gradient(520px circle at 18% 28%, rgba(255, 85, 26, 0.09), transparent 70%),
+    radial-gradient(520px circle at 84% 82%, rgba(235, 67, 13, 0.07), transparent 70%);
 }
 [data-theme="light"] .auth-stage {
   background:
-    radial-gradient(60% 52% at 12% 10%, rgba(255, 91, 27, 0.095) 0%, rgba(255, 85, 26, 0.028) 46%, transparent 74%),
-    radial-gradient(56% 48% at 88% 88%, rgba(235, 67, 13, 0.075) 0%, rgba(255, 91, 27, 0.02) 48%, transparent 74%),
-    linear-gradient(165deg, #F4F5F7 0%, #F9FAFB 48%, #FFFFFF 100%);
+    radial-gradient(56% 52% at 18% 34%, rgba(255, 85, 26, 0.10) 0%, rgba(217, 56, 8, 0.025) 48%, transparent 74%),
+    radial-gradient(50% 46% at 88% 86%, rgba(15, 23, 42, 0.045) 0%, transparent 70%),
+    linear-gradient(168deg, #F6F5F3 0%, #F9FAFB 48%, #FFFFFF 100%);
 }
 [data-theme="light"] .auth-stage::before {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.048) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.048) 1px, transparent 1px);
 }
 [data-theme="light"] .auth-stage::after {
   background:
-    radial-gradient(480px circle at 14% 16%, rgba(255, 91, 27, 0.065), transparent 70%),
-    radial-gradient(520px circle at 86% 84%, rgba(15, 23, 42, 0.045), transparent 70%);
+    radial-gradient(500px circle at 18% 26%, rgba(255, 85, 26, 0.065), transparent 70%),
+    radial-gradient(520px circle at 86% 84%, rgba(15, 23, 42, 0.04), transparent 70%);
 }
 .auth-stage-inner {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1260px;
   margin: 0 auto;
-  padding: 22px 24px 44px;
+  padding: 20px 28px 132px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
   flex: 1;
+  min-width: 0;
 }
 .auth-topbar {
   width: 100%;
@@ -1878,15 +1880,17 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 12px 16px;
-  background: rgba(21, 21, 24, 0.82);
-  border: 1px solid var(--border-card);
+  padding: 10px 16px;
+  background: rgba(17, 17, 21, 0.80);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 14px;
   backdrop-filter: blur(14px);
-  box-shadow: var(--card-shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px -10px rgba(0, 0, 0, 0.55);
 }
 [data-theme="light"] .auth-topbar {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.90);
+  border-color: #E2E8F0;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 16px -8px rgba(15, 23, 42, 0.10);
 }
 .auth-topbar-brand {
   display: flex;
@@ -1919,6 +1923,7 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
   font-weight: 600;
   color: var(--text-secondary);
   white-space: nowrap;
+  max-width: 100%;
 }
 .auth-topbar-actions {
   display: flex;
@@ -1936,274 +1941,422 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-/* On-Screen Notification Banner + Expandable Drawer */
-.demo-banner-shell {
-  width: 100%;
-  background: rgba(21, 21, 24, 0.88);
-  border: 1px solid var(--border-card);
-  border-radius: 14px;
-  backdrop-filter: blur(14px);
-  box-shadow: var(--card-shadow);
-  overflow: hidden;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-[data-theme="light"] .demo-banner-shell {
-  background: rgba(255, 255, 255, 0.94);
-}
-.demo-banner-shell.status-pending {
-  border-color: var(--warning-border);
-}
-.demo-banner-shell.status-approved {
-  border-color: var(--success-border);
-}
-.demo-banner-shell.status-rejected {
-  border-color: var(--danger-border);
-}
-.demo-banner-bar {
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.demo-banner-lead {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  flex: 1 1 320px;
   min-width: 0;
-}
-.demo-banner-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--brand-500);
-  box-shadow: 0 0 0 4px var(--brand-soft);
-  flex-shrink: 0;
-}
-.demo-banner-shell.status-pending .demo-banner-dot {
-  background: var(--warning);
-  box-shadow: 0 0 0 4px var(--warning-bg);
-}
-.demo-banner-shell.status-approved .demo-banner-dot {
-  background: var(--success);
-  box-shadow: 0 0 0 4px var(--success-bg);
-}
-.demo-banner-shell.status-rejected .demo-banner-dot {
-  background: var(--danger);
-  box-shadow: 0 0 0 4px var(--danger-bg);
-}
-.demo-banner-text {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  line-height: 1.45;
-  min-width: 0;
-}
-.demo-banner-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.demo-notification-drawer {
-  display: none;
-  border-top: 1px solid var(--border-subcard);
-  padding: 18px 18px 20px;
-  background: var(--bg-card-footer);
-}
-.demo-notification-drawer.is-open {
-  display: block;
-  animation: fadeIn 0.18s ease;
-}
-.demo-drawer-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.demo-drawer-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-.demo-drawer-sub {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin-top: 2px;
-}
-.demo-drawer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 18px;
-  align-items: start;
-}
-.demo-drawer-pane {
-  background: var(--bg-card-solid);
-  border: 1px solid var(--border-subcard);
-  border-radius: 12px;
-  padding: 16px;
-  min-width: 0;
-  transition: border-color 0.18s ease;
-}
-.demo-drawer-pane.is-focused {
-  border-color: var(--brand-border);
-}
-.demo-pane-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  margin-bottom: 12px;
-}
-.demo-banner-restore {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 8px 14px;
-  background: var(--bg-subcard);
-  border: 1px solid var(--border-subcard);
-  border-radius: 12px;
-}
-.demo-banner-restore-text {
-  font-size: 12px;
-  color: var(--text-muted);
 }
 
 /* Split Architectural Showcase + Primary Auth Card */
 .auth-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-  gap: 24px;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+  gap: 36px;
+  align-items: center;
 }
 .auth-showcase {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   min-width: 0;
 }
-.auth-ember-hero {
-  flex: 1 1 auto;
-}
-.auth-hero-title {
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.18;
-  color: #FFFFFF;
-  margin-top: 14px;
-}
-.auth-hero-rails {
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.90);
-  margin-top: 8px;
-}
-.auth-hero-specs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 18px;
-}
-.auth-spec-pill {
-  background: rgba(10, 10, 12, 0.34);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 10px;
-  padding: 10px 11px;
-  min-width: 0;
-}
-.auth-spec-key {
-  display: block;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
-}
-.auth-spec-val {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  color: #FFFFFF;
-  margin-top: 3px;
-}
-.auth-feature-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.auth-feature-tile {
-  padding: 16px;
+.auth-hero-block {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 11px;
+  min-width: 0;
 }
-.auth-feature-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.auth-feature-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: var(--brand-soft);
-  border: 1px solid var(--brand-border);
-  color: var(--brand-500);
+.auth-hero-eyebrow {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.auth-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 4px var(--success-bg);
+  flex-shrink: 0;
+  animation: authEyebrowPulse 2.2s ease-in-out infinite;
+}
+@keyframes authEyebrowPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--success-bg); }
+  50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.22); }
+}
+.auth-hero-headline {
+  font-size: clamp(30px, 3.2vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.07;
+  color: var(--text-primary);
+}
+.auth-hero-accent {
+  background: linear-gradient(125deg, #FF7A45 0%, #FF551A 48%, #FFA463 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #FF551A;
+}
+[data-theme="light"] .auth-hero-accent {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #D93808;
+  color: #D93808;
+}
+.auth-hero-summary {
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  max-width: 54ch;
+  line-height: 1.55;
+}
+
+/* Signature Interactive Clearing Topology Card */
+.auth-topology-card {
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background:
+    radial-gradient(88% 72% at 92% 6%, rgba(255, 85, 26, 0.14) 0%, rgba(217, 56, 8, 0.04) 44%, transparent 68%),
+    linear-gradient(180deg, #17171B 0%, #101014 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 18px 44px -16px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  min-width: 0;
+}
+[data-theme="light"] .auth-topology-card {
+  border-color: #E2E8F0;
+  background:
+    radial-gradient(88% 72% at 92% 6%, rgba(255, 85, 26, 0.08) 0%, transparent 64%),
+    linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 34px -16px rgba(15, 23, 42, 0.12);
+}
+.auth-topology-head {
+  padding: 15px 18px 13px;
+  border-bottom: 1px solid var(--border-subcard);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.auth-topology-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.auth-topology-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.auth-topology-route-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.auth-route-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.auth-iso-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: #FF824D;
+}
+[data-theme="light"] .auth-iso-chip {
+  color: #D93808;
+}
+.auth-rail-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subcard);
+  max-width: 100%;
+}
+[data-theme="light"] .auth-rail-pills {
+  background: #F1F5F9;
+}
+.auth-rail-pill {
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.auth-rail-pill:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+.auth-rail-pill.active {
+  background: rgba(255, 85, 26, 0.16);
+  border-color: rgba(255, 85, 26, 0.42);
+  color: #FFFFFF;
+}
+[data-theme="light"] .auth-rail-pill.active {
+  background: #FFFFFF;
+  border-color: rgba(217, 56, 8, 0.36);
+  color: #D93808;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+.auth-pipeline-stage {
+  position: relative;
+  padding: 18px;
+  min-width: 0;
+}
+.auth-pipe-track-svg {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: calc(100% - 64px);
+  height: 14px;
+  pointer-events: none;
+  z-index: 0;
+}
+.auth-pipe-track-base {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1.5;
+  fill: none;
+}
+[data-theme="light"] .auth-pipe-track-base {
+  stroke: #CBD5E1;
+}
+.auth-pipe-track-ember {
+  stroke: #FF551A;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 8;
+  fill: none;
+  animation: emberTrackFlow 1.6s linear infinite;
+}
+[data-theme="light"] .auth-pipe-track-ember {
+  stroke: #EB430D;
+}
+@keyframes emberTrackFlow {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+.auth-pipe-nodes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+.auth-pipe-node {
+  background: linear-gradient(180deg, rgba(31, 31, 37, 0.94) 0%, rgba(20, 20, 25, 0.98) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  padding: 11px 11px 10px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.auth-pipe-node:hover {
+  border-color: rgba(255, 85, 26, 0.40);
+  transform: translateY(-1px);
+}
+[data-theme="light"] .auth-pipe-node {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+  border-color: #E2E8F0;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+[data-theme="light"] .auth-pipe-node:hover {
+  border-color: rgba(217, 56, 8, 0.38);
+}
+.auth-pipe-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.auth-pipe-step {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 85, 26, 0.14);
+  border: 1px solid rgba(255, 85, 26, 0.30);
+  color: #FF824D;
+}
+[data-theme="light"] .auth-pipe-step {
+  background: rgba(255, 85, 26, 0.10);
+  border-color: rgba(217, 56, 8, 0.25);
+  color: #D93808;
+}
+.auth-pipe-metric {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.auth-pipe-node.is-terminal .auth-pipe-metric {
+  color: var(--success);
+}
+.auth-pipe-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+.auth-pipe-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  word-break: break-word;
+}
+.auth-topology-ember-footer {
+  background: var(--ember-grad);
+  color: #FFFFFF;
+  padding: 13px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.auth-ember-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  min-width: 0;
+}
+.auth-ember-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.auth-ember-val {
+  font-size: 13px;
+  font-weight: 800;
+  color: #FFFFFF;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.auth-ember-key {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.84);
+}
+.auth-ember-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: rgba(10, 10, 12, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.12s;
+}
+.auth-ember-cta:hover {
+  background: rgba(10, 10, 12, 0.52);
+  transform: translateY(-1px);
+}
+[data-theme="light"] .auth-ember-cta {
+  background: rgba(15, 23, 42, 0.24);
+  border-color: rgba(255, 255, 255, 0.36);
+  color: #FFFFFF;
+}
+[data-theme="light"] .auth-ember-cta:hover {
+  background: rgba(15, 23, 42, 0.38);
+}
+
+/* Compact Inline Capability Strip */
+.auth-trust-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 2px 2px;
+}
+.auth-trust-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  min-width: 0;
+}
+.auth-trust-item svg {
+  color: var(--brand-500);
   flex-shrink: 0;
 }
-.auth-feature-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.3;
+[data-theme="light"] .auth-trust-item svg {
+  color: #D93808;
 }
-.auth-feature-desc {
-  font-size: 12px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-.auth-compliance-note {
-  padding: 13px 15px;
-}
-.auth-compliance-title {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-primary);
-  margin-bottom: 3px;
-}
-.auth-compliance-desc {
-  font-size: 11.5px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
+
+/* Right Column: Primary Sign-In / Sign-Up Card */
 .auth-form-card {
-  padding: 26px 26px 22px;
+  border-radius: 18px;
+  padding: 22px 26px 20px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
+  background:
+    radial-gradient(88% 72% at 92% 4%, rgba(255, 85, 26, 0.08) 0%, transparent 55%),
+    linear-gradient(180deg, #17171B 0%, #111115 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 44px -16px rgba(0, 0, 0, 0.72);
+}
+[data-theme="light"] .auth-form-card {
+  background: #FFFFFF;
+  border-color: #E2E8F0;
+  box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.12);
 }
 .auth-card-header {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 .auth-card-heading {
   min-width: 0;
@@ -2218,8 +2371,52 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
 .auth-card-subtitle {
   font-size: 12.5px;
   color: var(--text-secondary);
-  margin-top: 4px;
-  line-height: 1.45;
+  margin-top: 2px;
+  line-height: 1.38;
+}
+.auth-form-card .segmented-pill-switcher {
+  margin-bottom: 14px;
+}
+.auth-form-card .form-group {
+  margin-bottom: 12px;
+}
+.auth-reg-notice {
+  padding: 7px 11px;
+  margin-bottom: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.38;
+}
+#auth-register-form .form-group {
+  margin-bottom: 7px;
+}
+#auth-register-form .form-label {
+  margin-bottom: 4px;
+}
+#auth-register-form .form-input {
+  height: 34px;
+}
+#auth-register-form .grid-2 {
+  gap: 10px;
+}
+#auth-register-form .pw-strength-wrap {
+  padding: 6px 10px;
+  margin-bottom: 7px;
+}
+#auth-register-form .pw-strength-header {
+  margin-bottom: 4px;
+}
+#auth-register-form .pw-checklist {
+  padding: 7px 10px;
+  gap: 3px 8px;
+  margin-bottom: 9px;
+}
+#auth-register-form .pw-req-item {
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+#auth-register-form .btn-lg {
+  height: 38px;
 }
 .pw-strength-wrap {
   background: var(--bg-subcard);
@@ -2262,82 +2459,399 @@ tbody td.td-amount { font-family: 'JetBrains Mono', monospace; font-weight: 700;
   transition: width 0.2s ease, background-color 0.2s ease;
 }
 .auth-card-footer {
-  margin-top: 18px;
-  padding-top: 14px;
+  margin-top: 10px;
+  padding-top: 9px;
   border-top: 1px solid var(--border-subcard);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.auth-card-footer-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
 }
-.auth-demo-trigger {
-  color: var(--brand-500);
-}
 .auth-card-footer-note {
   font-size: 11px;
   color: var(--text-muted);
 }
+
+/* Bottom-Right Floating Admin Sandbox Request Pane */
+.demo-floating-dock {
+  width: 100%;
+  min-width: 0;
+}
+.demo-banner-shell {
+  width: 100%;
+  background: rgba(18, 18, 22, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 20px 48px -12px rgba(0, 0, 0, 0.78);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+[data-theme="light"] .demo-banner-shell {
+  background: rgba(255, 255, 255, 0.97);
+  border-color: #CBD5E1;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 18px 40px -12px rgba(15, 23, 42, 0.18);
+}
+.demo-banner-shell.status-pending {
+  border-color: var(--warning-border);
+}
+.demo-banner-shell.status-approved {
+  border-color: var(--success-border);
+}
+.demo-banner-shell.status-rejected {
+  border-color: var(--danger-border);
+}
+.demo-banner-bar {
+  padding: 10px 14px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.demo-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.demo-banner-lead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+}
+.demo-banner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand-500);
+  box-shadow: 0 0 0 4px var(--brand-soft);
+  flex-shrink: 0;
+}
+.demo-banner-shell.status-pending .demo-banner-dot {
+  background: var(--warning);
+  box-shadow: 0 0 0 4px var(--warning-bg);
+}
+.demo-banner-shell.status-approved .demo-banner-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 4px var(--success-bg);
+}
+.demo-banner-shell.status-rejected .demo-banner-dot {
+  background: var(--danger);
+  box-shadow: 0 0 0 4px var(--danger-bg);
+}
+.demo-banner-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.btn-icon-dismiss {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.btn-icon-dismiss:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-subcard);
+}
+.demo-banner-text {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.42;
+  min-width: 0;
+}
+.demo-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.demo-banner-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.demo-banner-actions .btn.is-active {
+  border-color: var(--brand-border);
+}
+.demo-notification-drawer {
+  display: none;
+  border-top: 1px solid var(--border-subcard);
+  padding: 14px 14px 15px;
+  background: var(--bg-card-footer);
+}
+.demo-notification-drawer.is-open {
+  display: block;
+  animation: fadeIn 0.18s ease;
+}
+.demo-drawer-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.demo-drawer-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.demo-drawer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.demo-drawer-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+.demo-drawer-sub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+.demo-drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg-subcard);
+  border: 1px solid var(--border-subcard);
+}
+.demo-drawer-tab {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s, color 0.14s;
+}
+.demo-drawer-tab.active {
+  background: var(--bg-nav-active);
+  color: var(--nav-active-ink);
+  box-shadow: var(--shadow-nav-active);
+}
+.demo-drawer-grid {
+  display: block;
+}
+.demo-drawer-pane {
+  display: none;
+  background: var(--bg-card-solid);
+  border: 1px solid var(--border-subcard);
+  border-radius: 12px;
+  padding: 13px;
+  min-width: 0;
+  transition: border-color 0.18s ease;
+}
+.demo-drawer-pane.is-focused {
+  display: block;
+  border-color: var(--brand-border);
+}
+.demo-drawer-pane .grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.demo-drawer-pane .form-group {
+  margin-bottom: 10px;
+}
+.demo-drawer-pane .form-input,
+.demo-drawer-pane .form-select {
+  height: 36px;
+  font-size: 12.5px;
+}
+.demo-drawer-pane .form-select {
+  padding-right: 24px;
+}
+.demo-pane-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+.demo-banner-restore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  background: rgba(18, 18, 22, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.65);
+}
+[data-theme="light"] .demo-banner-restore {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #CBD5E1;
+  box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.16);
+}
+.demo-banner-restore-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.demo-banner-restore-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+@media (min-width: 960px) {
+  .auth-stage-inner {
+    padding: 18px 28px 144px;
+  }
+  .auth-stage-body {
+    margin: 14px 0 auto;
+  }
+  .demo-floating-dock {
+    position: fixed;
+    right: 24px;
+    bottom: 20px;
+    z-index: 95;
+    width: 404px;
+    max-width: calc(100vw - 48px);
+  }
+  .demo-banner-shell {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .demo-notification-drawer {
+    border-top: none;
+    border-bottom: 1px solid var(--border-subcard);
+    max-height: min(64vh, 470px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media (min-width: 960px) and (max-width: 1140px) {
+  .auth-grid {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: 24px;
+  }
+}
+@media (min-width: 960px) and (max-height: 880px) {
+  .auth-stage-inner {
+    padding-bottom: 158px;
+  }
+  .demo-floating-dock {
+    position: absolute;
+    right: 24px;
+    bottom: 20px;
+  }
+}
 @media (max-width: 959px) {
+  .auth-stage-inner {
+    flex: 0 0 auto;
+    padding: 18px 20px 12px;
+  }
   .auth-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 20px;
   }
   .auth-form-card {
     order: -1;
   }
-  .demo-drawer-grid {
-    grid-template-columns: 1fr;
+  .demo-floating-dock {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 8px;
+    padding: 0 20px 28px;
+  }
+  .demo-banner-restore {
+    width: 100%;
+    border-radius: 12px;
+    margin-left: 0;
   }
 }
 @media (max-width: 640px) {
   .auth-stage-inner {
-    padding: 16px 14px 32px;
-    gap: 14px;
+    padding: 14px 14px 10px;
+    gap: 16px;
   }
-  .auth-hero-specs,
-  .auth-feature-grid {
-    grid-template-columns: 1fr;
+  .demo-floating-dock {
+    padding: 0 14px 24px;
   }
 }
 @media (max-width: 560px) {
   .auth-stage-inner {
-    padding: 12px 10px 28px;
+    padding: 12px 10px 10px;
+    gap: 14px;
   }
   .auth-topbar {
     padding: 10px 12px;
   }
-  .auth-topbar-actions,
-  .demo-banner-actions {
+  .auth-topbar-actions {
     width: 100%;
+  }
+  .auth-topbar-actions .btn {
+    flex: 1 1 0;
   }
   .auth-form-card {
     padding: 18px 16px 16px;
   }
-  .auth-hero-title {
-    font-size: 21px;
+  .auth-pipe-track-svg {
+    display: none;
   }
-  .demo-banner-bar,
-  .demo-notification-drawer {
-    padding: 12px;
+  .auth-pipe-nodes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .auth-topology-head {
+    padding: 13px 14px 11px;
+  }
+  .auth-pipeline-stage {
+    padding: 14px;
+  }
+  .auth-topology-ember-footer {
+    padding: 12px 14px;
+  }
+  .demo-floating-dock {
+    padding: 0 10px 22px;
+  }
+  .demo-drawer-pane .grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .demo-banner-actions {
+    flex-wrap: wrap;
   }
 }
-.auth-shell {
-  width: 100%;
-  max-width: 1060px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 20px;
-  align-items: stretch;
-}
-@media (max-width: 900px) {
-  .auth-shell { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-pipe-track-ember,
+  .auth-eyebrow-dot {
+    animation: none !important;
+  }
 }
 .segmented-pill-switcher {
   display: grid;
@@ -3408,167 +3922,110 @@ body[data-user-role="merchant"] .guest-only-el {
             </header>
 
             <div class="auth-stage-body">
-              <div class="demo-banner-shell status-none" id="demo-access-banner" role="status">
-                <div class="demo-banner-bar">
-                  <div class="demo-banner-lead">
-                    <span class="demo-banner-dot" id="demo-banner-dot"></span>
-                    <span class="badge badge-muted" id="demo-status-badge">NOT REQUESTED</span>
-                    <span class="demo-banner-text" id="demo-banner-copy">Sandbox walkthrough accounts are hidden and protected by administrator approval.</span>
-                  </div>
-                  <div class="demo-banner-actions">
-                    <button type="button" class="btn btn-primary btn-sm" id="btn-open-demo-banner" onclick="toggleDemoRequestDrawer('request')" aria-expanded="false" aria-controls="demo-notification-drawer">Request Admin Access</button>
-                    <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-demo-status" onclick="toggleDemoRequestDrawer('status')" aria-expanded="false" aria-controls="demo-notification-drawer">Check Status</button>
-                    <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-demo-banner" onclick="dismissDemoBanner()" aria-label="Dismiss notification">Dismiss</button>
-                  </div>
-                </div>
-
-                <div class="demo-notification-drawer" id="demo-notification-drawer" aria-hidden="true">
-                  <div class="demo-drawer-header">
-                    <div>
-                      <div class="demo-drawer-title">Administrator-Gated Sandbox Walkthrough</div>
-                      <div class="demo-drawer-sub">Submit a review request or verify your approval status to unlock isolated sandbox walkthrough accounts.</div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <span class="badge badge-muted">ADMIN GATED</span>
-                      <button type="button" class="btn btn-ghost btn-sm" onclick="closeDemoRequestDrawer()">Collapse</button>
-                    </div>
-                  </div>
-
-                  <div class="demo-drawer-grid">
-                    <div class="demo-drawer-pane" id="demo-drawer-request-pane">
-                      <div class="demo-pane-label">1. Request Admin Access</div>
-                      <form id="demo-request-form" novalidate onsubmit="handleDemoAccessRequestSubmit(event)">
-                        <div class="grid-2">
-                          <div class="form-group">
-                            <label class="form-label" for="demo-req-name">Full Name</label>
-                            <input type="text" id="demo-req-name" class="form-input" placeholder="e.g. Eva Deshmukh" required />
-                          </div>
-                          <div class="form-group">
-                            <label class="form-label" for="demo-req-email">Work / Contact Email</label>
-                            <input type="email" id="demo-req-email" class="form-input" placeholder="eva@paycorp.in" required />
-                          </div>
-                        </div>
-                        <div class="grid-2">
-                          <div class="form-group">
-                            <label class="form-label" for="demo-req-phone">Mobile Number</label>
-                            <input type="tel" id="demo-req-phone" class="form-input" placeholder="+919811122334" required />
-                          </div>
-                          <div class="form-group">
-                            <label class="form-label" for="demo-req-role">Walkthrough Scope</label>
-                            <select id="demo-req-role" class="form-select">
-                              <option value="walkthrough">Walkthrough (Full Sandbox)</option>
-                              <option value="consumer">Consumer Payment Portal</option>
-                              <option value="merchant">Merchant Clearing Console</option>
-                            </select>
-                          </div>
-                        </div>
-                        <div class="form-group">
-                          <label class="form-label" for="demo-req-reason">Purpose</label>
-                          <textarea id="demo-req-reason" class="form-textarea" rows="2" placeholder="Briefly describe what flows you want to evaluate (min 5 characters)" required></textarea>
-                        </div>
-                        <div id="demo-req-error" class="form-error-banner"></div>
-                        <div id="demo-req-feedback" class="form-success-banner"></div>
-                        <button type="submit" class="btn btn-primary btn-full" id="btn-demo-request-submit">Request Demo Access from Admin</button>
-                      </form>
-                    </div>
-
-                    <div class="demo-drawer-pane" id="demo-drawer-status-pane">
-                      <div class="demo-pane-label">2. Approval Status &amp; Unlocked Accounts</div>
-                      <div class="bento-subcard" id="demo-status-panel">
-                        <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-                          <div style="font-size:12.5px;font-weight:700;color:var(--text-primary)">Demo Access Status</div>
-                          <span class="badge badge-ember" id="demo-drawer-status-pill">VERIFICATION</span>
-                        </div>
-                        <div class="flex flex-wrap gap-2 mb-2">
-                          <input type="email" id="demo-status-email" class="form-input" style="flex:1 1 180px;min-width:0;height:36px" placeholder="Enter requested email to check status" />
-                          <button type="button" class="btn btn-secondary btn-sm" id="btn-check-demo-status" onclick="checkDemoRequestStatus()">Check Approval Status</button>
-                        </div>
-                        <div id="demo-status-message" style="font-size:11.5px;color:var(--text-secondary);line-height:1.5">
-                          Submit a walkthrough request or enter your email to verify admin approval.
-                        </div>
-                      </div>
-
-                      <div id="synthetic-accounts-unlocked" class="mt-3" style="display:none">
-                        <div class="card-header mb-2">
-                          <div>
-                            <div class="card-title">Approved Sandbox Demo Accounts</div>
-                            <div class="card-subtitle">Unlocked by administrator approval</div>
-                          </div>
-                          <span class="badge badge-green">APPROVED</span>
-                        </div>
-                        <div id="synthetic-accounts-list" class="flex" style="flex-direction:column;gap:10px"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="demo-banner-restore" id="demo-banner-restore" style="display:none">
-                <span class="demo-banner-restore-text">Sandbox walkthrough notice dismissed for this screen</span>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="restoreDemoBanner()">Show Sandbox Notice</button>
-              </div>
-
               <div class="auth-grid">
                 <aside class="auth-showcase">
-                  <div class="bento-hero-card auth-ember-hero">
-                    <div>
-                      <div class="flex items-center justify-between flex-wrap gap-2">
-                        <span class="bento-hero-label">NPCI ISO 20022 Clearing</span>
-                        <div class="flex items-center gap-2">
-                          <span class="hero-delta-chip">ACTIVE RAILS</span>
-                          <div class="hero-icon-tile">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <div class="auth-hero-block">
+                    <div class="auth-hero-eyebrow">
+                      <span class="pulse-dot auth-eyebrow-dot"></span>
+                      <span>NPCI ISO 20022 CLEARING MESH &middot; T+0 SETTLEMENT</span>
+                    </div>
+                    <h1 class="auth-hero-headline">Atomic Payments.<br><span class="auth-hero-accent">Zero-Sum</span> Clearing.</h1>
+                    <p class="auth-hero-summary">Distributed payment processing for UPI 2.0, IMPS, NEFT, RTGS, RuPay, and e-NACH &mdash; backed by Redis + PostgreSQL idempotency and per-owner encryption.</p>
+                  </div>
+
+                  <div class="auth-topology-card">
+                    <div class="auth-topology-head">
+                      <div class="auth-topology-meta">
+                        <span class="auth-topology-kicker">LIVE CLEARING PIPELINE</span>
+                        <div class="auth-topology-route-row">
+                          <span class="auth-route-chip" id="landing-rail-route">HDFC &rarr; NPCI Switch &rarr; SBI</span>
+                          <span class="auth-iso-chip" id="landing-rail-iso">ISO 20022 &middot; pacs.008</span>
+                        </div>
+                      </div>
+                      <div class="auth-rail-pills" role="tablist" aria-label="Clearing Rails">
+                        <button type="button" class="auth-rail-pill active" data-rail="upi" role="tab" aria-selected="true" onclick="selectLandingRail('upi')">UPI 2.0</button>
+                        <button type="button" class="auth-rail-pill" data-rail="imps" role="tab" aria-selected="false" onclick="selectLandingRail('imps')">IMPS</button>
+                        <button type="button" class="auth-rail-pill" data-rail="rtgs" role="tab" aria-selected="false" onclick="selectLandingRail('rtgs')">RTGS</button>
+                        <button type="button" class="auth-rail-pill" data-rail="enach" role="tab" aria-selected="false" onclick="selectLandingRail('enach')">e-NACH</button>
+                      </div>
+                    </div>
+
+                    <div class="auth-pipeline-stage">
+                      <svg class="auth-pipe-track-svg" viewBox="0 0 600 14" preserveAspectRatio="none" aria-hidden="true">
+                        <line class="auth-pipe-track-base" x1="0" y1="7" x2="600" y2="7" />
+                        <line class="auth-pipe-track-ember" x1="0" y1="7" x2="600" y2="7" />
+                      </svg>
+                      <div class="auth-pipe-nodes">
+                        <div class="auth-pipe-node" id="landing-node-1">
+                          <div class="auth-pipe-node-top">
+                            <span class="auth-pipe-step">01</span>
+                            <span class="auth-pipe-metric mono" id="landing-node-1-lat">6ms</span>
                           </div>
+                          <div class="auth-pipe-title">Gateway</div>
+                          <div class="auth-pipe-sub" id="landing-node-1-sub">pacs.008 Parse</div>
                         </div>
-                      </div>
-                      <h2 class="auth-hero-title">NPCI ISO 20022 Clearing Engine</h2>
-                      <p class="auth-hero-rails">UPI 2.0 &bull; IMPS &bull; NEFT &bull; RTGS &bull; RuPay &bull; e-NACH</p>
-                      <div class="auth-hero-specs">
-                        <div class="auth-spec-pill">
-                          <span class="auth-spec-key">Idempotency</span>
-                          <span class="auth-spec-val">Redis + PG Lock</span>
+                        <div class="auth-pipe-node" id="landing-node-2">
+                          <div class="auth-pipe-node-top">
+                            <span class="auth-pipe-step">02</span>
+                            <span class="auth-pipe-metric mono" id="landing-node-2-lat">4ms</span>
+                          </div>
+                          <div class="auth-pipe-title">Idempotency</div>
+                          <div class="auth-pipe-sub" id="landing-node-2-sub">Redis + PG Lock</div>
                         </div>
-                        <div class="auth-spec-pill">
-                          <span class="auth-spec-key">Accounting</span>
-                          <span class="auth-spec-val">Zero-Sum Ledger</span>
+                        <div class="auth-pipe-node" id="landing-node-3">
+                          <div class="auth-pipe-node-top">
+                            <span class="auth-pipe-step">03</span>
+                            <span class="auth-pipe-metric mono" id="landing-node-3-lat">14ms</span>
+                          </div>
+                          <div class="auth-pipe-title">Double-Entry</div>
+                          <div class="auth-pipe-sub" id="landing-node-3-sub">Zero-Sum Commit</div>
                         </div>
-                        <div class="auth-spec-pill">
-                          <span class="auth-spec-key">Settlement</span>
-                          <span class="auth-spec-val">T+0 Nodal Cascade</span>
+                        <div class="auth-pipe-node is-terminal" id="landing-node-4">
+                          <div class="auth-pipe-node-top">
+                            <span class="auth-pipe-step">04</span>
+                            <span class="auth-pipe-metric mono" id="landing-node-4-lat">p99 42ms</span>
+                          </div>
+                          <div class="auth-pipe-title">NPCI Clear</div>
+                          <div class="auth-pipe-sub" id="landing-node-4-sub">T+0 &middot; p99 42ms</div>
                         </div>
                       </div>
                     </div>
-                    <div class="bento-hero-footer" onclick="navigateTo('page-home')">
-                      <span>Inspect Clearing Architecture &amp; Pipeline</span>
-                      <span>&rarr;</span>
+
+                    <div class="auth-topology-ember-footer">
+                      <div class="auth-ember-metrics">
+                        <div class="auth-ember-metric">
+                          <span class="auth-ember-val mono">0</span>
+                          <span class="auth-ember-key">Double Debits</span>
+                        </div>
+                        <div class="auth-ember-metric">
+                          <span class="auth-ember-val mono">AES-256-GCM</span>
+                          <span class="auth-ember-key">Owner Vault</span>
+                        </div>
+                        <div class="auth-ember-metric">
+                          <span class="auth-ember-val mono zero-currency-val">&#8377;0.00</span>
+                          <span class="auth-ember-key">Clean Start</span>
+                        </div>
+                      </div>
+                      <button type="button" class="auth-ember-cta" onclick="navigateTo('page-home')">
+                        <span>Explore Pipeline</span>
+                        <span>&rarr;</span>
+                      </button>
                     </div>
                   </div>
 
-                  <div class="auth-feature-grid">
-                    <div class="bento-card auth-feature-tile">
-                      <div class="auth-feature-head">
-                        <div class="auth-feature-icon">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        </div>
-                        <div class="auth-feature-title">Owner-Bound AES-256-GCM Encryption Vault</div>
-                      </div>
-                      <p class="auth-feature-desc">Customer banking, UPI VPA, and contact payloads are encrypted per-owner at rest with strict account-level isolation.</p>
+                  <div class="auth-trust-row">
+                    <div class="auth-trust-item">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      <span>Owner-Bound AES-256-GCM</span>
                     </div>
-
-                    <div class="bento-card auth-feature-tile">
-                      <div class="auth-feature-head">
-                        <div class="auth-feature-icon">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-                        </div>
-                        <div class="auth-feature-title">Regular-User-First Isolation</div>
-                      </div>
-                      <p class="auth-feature-desc">Every newly registered user starts cleanly with <span class="zero-currency-val">&#8377;0.00</span> and empty ledgers; upgrade to Merchant capabilities inside Workspace.</p>
+                    <div class="auth-trust-item">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                      <span>Account-Level Ledger Isolation</span>
                     </div>
-                  </div>
-
-                  <div class="bento-subcard auth-compliance-note">
-                    <div class="auth-compliance-title">India Nodal Clearing Compliance</div>
-                    <div class="auth-compliance-desc">All actions (page views, currency updates, payments, refunds, payouts, and disputes) are authenticated and persisted to the central ledger.</div>
+                    <div class="auth-trust-item">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                      <span>Regular-User-First Onboarding</span>
+                    </div>
                   </div>
                 </aside>
 
@@ -3579,7 +4036,7 @@ body[data-user-role="merchant"] .guest-only-el {
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
                       </div>
                       <div class="auth-card-heading">
-                        <h1 class="auth-card-title" id="auth-card-title">Sign In to PaymentEngine</h1>
+                        <h2 class="auth-card-title" id="auth-card-title">Sign In to PaymentEngine</h2>
                         <p class="auth-card-subtitle" id="auth-card-subtitle">Sign in with your account or register as a regular Payment User</p>
                       </div>
                     </div>
@@ -3608,7 +4065,7 @@ body[data-user-role="merchant"] .guest-only-el {
                     </form>
 
                     <form id="auth-register-form" style="display:none" novalidate onsubmit="handleUserRegistrationSubmit(event)">
-                      <div class="bento-subcard mb-3" style="font-size:12px;color:var(--text-secondary);line-height:1.45">
+                      <div class="bento-subcard auth-reg-notice">
                         New accounts register as a regular Payment User first; merchant capabilities can be requested inside your workspace.
                       </div>
                       <div class="form-group">
@@ -3684,19 +4141,131 @@ body[data-user-role="merchant"] .guest-only-el {
                       </div>
 
                       <div id="auth-register-error" class="form-error-banner"></div>
-                      <button type="submit" class="btn btn-primary btn-lg btn-full" id="btn-register-submit">Create Account (Starts Clean with <span class="zero-currency-val">&#8377;0.00</span>)</button>
+                      <button type="submit" class="btn btn-primary btn-lg btn-full" id="btn-register-submit"><span>Create Account (Starts Clean with <span class="zero-currency-val">&#8377;0.00</span>)</span></button>
                     </form>
                   </div>
 
                   <div class="auth-card-footer">
-                    <div class="auth-card-footer-actions">
-                      <button type="button" class="btn btn-ghost btn-sm" onclick="navigateTo('page-home')">&larr; Back to Home</button>
-                      <button type="button" class="btn btn-ghost btn-sm auth-demo-trigger" onclick="openDemoRequestDrawer('request')">Request Admin Access</button>
-                    </div>
-                    <span class="auth-card-footer-note">New registrations start with <span class="zero-currency-val">&#8377;0.00</span> and empty ledgers</span>
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="navigateTo('page-home')">&larr; Explore Architecture</button>
+                    <span class="auth-card-footer-note">AES-256-GCM Encrypted &middot; Isolated Ledgers</span>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div class="demo-floating-dock">
+            <div class="demo-banner-shell status-none" id="demo-access-banner" role="status">
+              <div class="demo-banner-bar">
+                <div class="demo-banner-top">
+                  <div class="demo-banner-lead">
+                    <span class="demo-banner-dot" id="demo-banner-dot"></span>
+                    <span class="demo-banner-title">Admin Sandbox Access</span>
+                    <span class="badge badge-muted" id="demo-status-badge">NOT REQUESTED</span>
+                  </div>
+                  <button type="button" class="btn-icon-dismiss" id="btn-dismiss-demo-banner" onclick="dismissDemoBanner()" aria-label="Dismiss notification" title="Dismiss">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+                <div class="demo-banner-text" id="demo-banner-copy">Sandbox walkthrough accounts are hidden and protected by administrator approval.</div>
+                <div class="demo-banner-actions">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-open-demo-banner" onclick="toggleDemoRequestDrawer('request')" aria-expanded="false" aria-controls="demo-notification-drawer">Request Admin Access</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-demo-status" onclick="toggleDemoRequestDrawer('status')" aria-expanded="false" aria-controls="demo-notification-drawer">Check Status</button>
+                </div>
+              </div>
+
+              <div class="demo-notification-drawer" id="demo-notification-drawer" aria-hidden="true">
+                <div class="demo-drawer-header">
+                  <div class="demo-drawer-header-top">
+                    <div>
+                      <div class="demo-drawer-title">Administrator Sandbox Access</div>
+                      <div class="demo-drawer-sub">Submit a walkthrough request or verify approval to unlock sandbox accounts.</div>
+                    </div>
+                    <div class="demo-drawer-header-actions">
+                      <span class="badge badge-ember" id="demo-drawer-status-pill">VERIFICATION</span>
+                      <button type="button" class="btn btn-ghost btn-sm" onclick="closeDemoRequestDrawer()">Close</button>
+                    </div>
+                  </div>
+                  <div class="demo-drawer-tabs" role="tablist" aria-label="Sandbox Drawer Tabs">
+                    <button type="button" class="demo-drawer-tab active" id="btn-drawer-tab-request" role="tab" aria-selected="true" onclick="openDemoRequestDrawer('request')">Request Access</button>
+                    <button type="button" class="demo-drawer-tab" id="btn-drawer-tab-status" role="tab" aria-selected="false" onclick="openDemoRequestDrawer('status')">Status &amp; Accounts</button>
+                  </div>
+                </div>
+
+                <div class="demo-drawer-grid">
+                  <div class="demo-drawer-pane" id="demo-drawer-request-pane">
+                    <div class="demo-pane-label">Request Admin Access</div>
+                    <form id="demo-request-form" novalidate onsubmit="handleDemoAccessRequestSubmit(event)">
+                      <div class="grid-2">
+                        <div class="form-group">
+                          <label class="form-label" for="demo-req-name">Full Name</label>
+                          <input type="text" id="demo-req-name" class="form-input" placeholder="e.g. Eva Deshmukh" required />
+                        </div>
+                        <div class="form-group">
+                          <label class="form-label" for="demo-req-email">Work / Contact Email</label>
+                          <input type="email" id="demo-req-email" class="form-input" placeholder="eva@paycorp.in" required />
+                        </div>
+                      </div>
+                      <div class="grid-2">
+                        <div class="form-group">
+                          <label class="form-label" for="demo-req-phone">Mobile Number</label>
+                          <input type="tel" id="demo-req-phone" class="form-input" placeholder="+919811122334" required />
+                        </div>
+                        <div class="form-group">
+                          <label class="form-label" for="demo-req-role">Walkthrough Scope</label>
+                          <select id="demo-req-role" class="form-select">
+                            <option value="walkthrough">Full Sandbox</option>
+                            <option value="consumer">Consumer Portal</option>
+                            <option value="merchant">Merchant Console</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="form-group">
+                        <label class="form-label" for="demo-req-reason">Purpose</label>
+                        <textarea id="demo-req-reason" class="form-textarea" rows="2" placeholder="Briefly describe what flows you want to evaluate (min 5 characters)" required></textarea>
+                      </div>
+                      <div id="demo-req-error" class="form-error-banner"></div>
+                      <div id="demo-req-feedback" class="form-success-banner"></div>
+                      <button type="submit" class="btn btn-primary btn-full" id="btn-demo-request-submit">Request Demo Access from Admin</button>
+                    </form>
+                  </div>
+
+                  <div class="demo-drawer-pane" id="demo-drawer-status-pane">
+                    <div class="demo-pane-label">Approval Status &amp; Unlocked Accounts</div>
+                    <div class="bento-subcard" id="demo-status-panel">
+                      <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                        <div style="font-size:12.5px;font-weight:700;color:var(--text-primary)">Demo Access Status</div>
+                      </div>
+                      <div class="flex flex-wrap gap-2 mb-2">
+                        <input type="email" id="demo-status-email" class="form-input" style="flex:1 1 160px;min-width:0;height:36px" placeholder="Enter requested email to check status" />
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-check-demo-status" onclick="checkDemoRequestStatus()">Check Approval Status</button>
+                      </div>
+                      <div id="demo-status-message" style="font-size:11.5px;color:var(--text-secondary);line-height:1.5">
+                        Submit a walkthrough request or enter your email to verify admin approval.
+                      </div>
+                    </div>
+
+                    <div id="synthetic-accounts-unlocked" class="mt-3" style="display:none">
+                      <div class="card-header mb-2">
+                        <div>
+                          <div class="card-title">Approved Sandbox Demo Accounts</div>
+                          <div class="card-subtitle">Unlocked by administrator approval</div>
+                        </div>
+                        <span class="badge badge-green">APPROVED</span>
+                      </div>
+                      <div id="synthetic-accounts-list" class="flex" style="flex-direction:column;gap:10px"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="demo-banner-restore" id="demo-banner-restore" style="display:none">
+              <div class="demo-banner-restore-lead">
+                <span class="demo-banner-dot"></span>
+                <span class="demo-banner-restore-text">Sandbox Access</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="restoreDemoBanner()">Show</button>
             </div>
           </div>
         </div>
@@ -5414,6 +5983,7 @@ const state = {
   demoToken: '',
   demoEmail: '',
   authTab: 'login',
+  landingRail: 'upi',
   demoDrawerOpen: false,
   demoDrawerMode: 'request',
   demoBannerDismissed: false,
@@ -5987,6 +6557,75 @@ function updatePasswordChecklist() {
   }
 }
 
+/* ─── Landing Clearing Rail Switcher ─────────────────── */
+const LANDING_RAIL_PRESETS = {
+  upi: {
+    route: 'HDFC \u2192 NPCI Switch \u2192 SBI',
+    iso: 'ISO 20022 \u00B7 pacs.008',
+    nodes: [
+      { sub: 'pacs.008 Parse', lat: '6ms' },
+      { sub: 'Redis + PG Lock', lat: '4ms' },
+      { sub: 'Zero-Sum Commit', lat: '14ms' },
+      { sub: 'T+0 \u00B7 p99 42ms', lat: 'p99 42ms' },
+    ],
+  },
+  imps: {
+    route: 'ICICI \u2192 NPCI IMPS \u2192 Axis',
+    iso: 'ISO 20022 \u00B7 pacs.002',
+    nodes: [
+      { sub: 'pacs.002 Auth', lat: '8ms' },
+      { sub: 'IFSC + Lock Guard', lat: '5ms' },
+      { sub: 'Zero-Sum Commit', lat: '16ms' },
+      { sub: 'T+0 \u00B7 p99 58ms', lat: 'p99 58ms' },
+    ],
+  },
+  rtgs: {
+    route: 'Kotak \u2192 RBI SFMS \u2192 HDFC',
+    iso: 'ISO 20022 \u00B7 pacs.009',
+    nodes: [
+      { sub: 'pacs.009 Settle', lat: '11ms' },
+      { sub: 'Nodal Key Guard', lat: '6ms' },
+      { sub: 'Gross Ledger Lock', lat: '19ms' },
+      { sub: 'T+0 \u00B7 p99 84ms', lat: 'p99 84ms' },
+    ],
+  },
+  enach: {
+    route: 'Axis \u2192 NPCI NACH \u2192 ICICI',
+    iso: 'ISO 20022 \u00B7 pain.009',
+    nodes: [
+      { sub: 'pain.009 Mandate', lat: '9ms' },
+      { sub: 'Debtor Token Lock', lat: '5ms' },
+      { sub: 'Scheduled Posting', lat: '18ms' },
+      { sub: 'T+0 \u00B7 p99 71ms', lat: 'p99 71ms' },
+    ],
+  },
+};
+
+function selectLandingRail(railKey) {
+  const key = Object.prototype.hasOwnProperty.call(LANDING_RAIL_PRESETS, railKey) ? railKey : 'upi';
+  const preset = LANDING_RAIL_PRESETS[key];
+  state.landingRail = key;
+
+  document.querySelectorAll('.auth-rail-pill[data-rail]').forEach(btn => {
+    const active = btn.getAttribute('data-rail') === key;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  const routeEl = document.getElementById('landing-rail-route');
+  const isoEl = document.getElementById('landing-rail-iso');
+  if (routeEl) routeEl.textContent = preset.route;
+  if (isoEl) isoEl.textContent = preset.iso;
+
+  preset.nodes.forEach((node, idx) => {
+    const step = idx + 1;
+    const subEl = document.getElementById(`landing-node-${step}-sub`);
+    const latEl = document.getElementById(`landing-node-${step}-lat`);
+    if (subEl) subEl.textContent = node.sub;
+    if (latEl) latEl.textContent = node.lat;
+  });
+}
+
 /* ─── Authentication, Demo Gate & Onboarding (R5) ─────── */
 function isAuthenticated() {
   return Boolean(state.user && (state.token || state.user.id));
@@ -6033,20 +6672,33 @@ function syncDemoDrawerButtons() {
   const drawer = document.getElementById('demo-notification-drawer');
   const reqPane = document.getElementById('demo-drawer-request-pane');
   const statusPane = document.getElementById('demo-drawer-status-pane');
+  const tabReq = document.getElementById('btn-drawer-tab-request');
+  const tabStatus = document.getElementById('btn-drawer-tab-status');
 
   const isOpen = Boolean(state.demoDrawerOpen);
+  const isStatusMode = state.demoDrawerMode === 'status';
   if (drawer) {
     drawer.classList.toggle('is-open', isOpen);
     drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
   }
   if (reqBtn) {
-    reqBtn.setAttribute('aria-expanded', isOpen && state.demoDrawerMode === 'request' ? 'true' : 'false');
+    reqBtn.setAttribute('aria-expanded', isOpen && !isStatusMode ? 'true' : 'false');
+    reqBtn.classList.toggle('is-active', isOpen && !isStatusMode);
   }
   if (statusBtn) {
-    statusBtn.setAttribute('aria-expanded', isOpen && state.demoDrawerMode === 'status' ? 'true' : 'false');
+    statusBtn.setAttribute('aria-expanded', isOpen && isStatusMode ? 'true' : 'false');
+    statusBtn.classList.toggle('is-active', isOpen && isStatusMode);
   }
-  if (reqPane) reqPane.classList.toggle('is-focused', isOpen && state.demoDrawerMode === 'request');
-  if (statusPane) statusPane.classList.toggle('is-focused', isOpen && state.demoDrawerMode === 'status');
+  if (reqPane) reqPane.classList.toggle('is-focused', isOpen && !isStatusMode);
+  if (statusPane) statusPane.classList.toggle('is-focused', isOpen && isStatusMode);
+  if (tabReq) {
+    tabReq.classList.toggle('active', !isStatusMode);
+    tabReq.setAttribute('aria-selected', !isStatusMode ? 'true' : 'false');
+  }
+  if (tabStatus) {
+    tabStatus.classList.toggle('active', isStatusMode);
+    tabStatus.setAttribute('aria-selected', isStatusMode ? 'true' : 'false');
+  }
 }
 
 function openDemoRequestDrawer(mode = 'request', isAutoReveal = false) {
