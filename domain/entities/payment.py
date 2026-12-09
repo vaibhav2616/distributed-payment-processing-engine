@@ -160,6 +160,7 @@ class PaymentAggregate:
     gateway_ref: str | None = None
     failure_reason: str | None = None
     amount_refunded: Decimal = field(default_factory=lambda: Decimal("0.00"))
+    user_id: str | None = None
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     _events: list["DomainEvent"] = field(default_factory=list, repr=False)
@@ -197,6 +198,7 @@ class PaymentAggregate:
         transaction_id: str | None = None,
         payment_id: str | None = None,
         idempotency_key: str | None = None,
+        user_id: str | None = None,
     ) -> "PaymentAggregate":
         """
         Factory method: creates a new PaymentAggregate in PENDING state and
@@ -215,6 +217,7 @@ class PaymentAggregate:
             amount=Decimal(str(amount)),
             currency=currency,
             status=PaymentStatus.PENDING,
+            user_id=user_id,
             created_at=now,
             updated_at=now,
         )

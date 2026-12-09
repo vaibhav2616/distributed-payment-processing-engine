@@ -10,3 +10,4 @@ dist/
 rewrite_history.py
 
 .gemini/
+.data/

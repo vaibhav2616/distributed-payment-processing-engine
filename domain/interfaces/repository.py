@@ -90,6 +90,20 @@ class AbstractPaymentRepository(AbstractRepository[PaymentAggregate]):
         ...
 
     @abstractmethod
+    async def lock_by_id(
+        self,
+        payment_id: str,
+    ) -> PaymentAggregate | None:
+        """
+        Acquire a SELECT ... FOR UPDATE NOWAIT lock on a single payment row
+        by ``payment_id``.
+
+        Raises:
+            ConcurrentUpdateException: If the row is currently locked by another process.
+        """
+        ...
+
+    @abstractmethod
     async def lock_by_reference_id(
         self,
         reference_id: str,
@@ -109,10 +123,11 @@ class AbstractPaymentRepository(AbstractRepository[PaymentAggregate]):
         limit: int = 50,
         offset: int = 0,
         status: PaymentStatus | None = None,
+        user_id: str | None = None,
     ) -> list[PaymentAggregate]:
         """
         Return a list of recent PaymentAggregate entities, ordered by created_at desc.
-        Supports pagination via limit and offset, and optional filtering by status.
+        Supports pagination via limit and offset, and optional filtering by status and user_id.
         """
         ...
 
@@ -120,9 +135,10 @@ class AbstractPaymentRepository(AbstractRepository[PaymentAggregate]):
     async def count(
         self,
         status: PaymentStatus | None = None,
+        user_id: str | None = None,
     ) -> int:
         """
-        Return total count of payments, optionally filtered by status.
+        Return total count of payments, optionally filtered by status and user_id.
         """
         ...
 
